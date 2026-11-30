@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Visium Digital | Finanzas y emprendimiento para colegios</title>
+        <meta
+            name="description"
+            content="Dos jornadas presenciales de educación financiera y emprendimiento para colegios. Niños y jóvenes aprenden sobre dinero, herramientas digitales y proyectos reales."
+        />
+        <meta
+            name="keywords"
+            content="educación financiera para colegios, finanzas para niños y jóvenes, emprendimiento escolar, talleres de educación financiera, Visium Digital"
+        />
+        <link rel="canonical" href="https://visium.digital/" />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://visium.digital/" />
+        <meta property="og:title" content="Visium Digital | Finanzas y emprendimiento para colegios" />
+        <meta
+            property="og:description"
+            content="Dos jornadas presenciales adaptadas a la realidad de cada colegio para aprender sobre finanzas y emprendimiento."
+        />
+        <meta property="og:image" content="https://visium.digital/img/og-visium.jpg" />
+        <meta property="og:locale" content="es_VE" />
+        <meta property="og:site_name" content="Visium Digital" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Visium Digital | Finanzas y emprendimiento para colegios" />
+        <meta
+            name="twitter:description"
+            content="Dos jornadas presenciales adaptadas a la realidad de cada colegio para aprender sobre finanzas y emprendimiento."
+        />
+        <meta name="twitter:image" content="https://visium.digital/img/og-visium.jpg" />
+        <script type="application/ld+json">
+            {
+                "@context": "https://schema.org",
+                "@type": "EducationalOrganization",
+                "name": "Visium Digital",
+                "description": "Talleres presenciales de educación financiera y emprendimiento para niños y jóvenes en colegios de Venezuela.",
+                "url": "https://visium.digital/",
+                "logo": "https://visium.digital/img/logo.svg",
+                "image": "https://visium.digital/img/og-visium.jpg",
+                "address": { "@type": "PostalAddress", "addressCountry": "VE" },
+                "contactPoint": {
+                    "@type": "ContactPoint",
+                    "telephone": "+58-424-152-9071",
+                    "email": "visiumdigitalca@gmail.com",
+                    "contactType": "customer service",
+                    "availableLanguage": "Spanish"
+                },
+                "sameAs": [
+                    "https://www.linkedin.com/company/visium-digital/",
+                    "https://www.instagram.com/visium.digital.c.a/"
+                ],
+                "offers": {
+                    "@type": "Course",
+                    "name": "Talleres de educación financiera y emprendimiento para colegios",
+                    "description": "Dos jornadas presenciales con actividades prácticas sobre dinero, herramientas digitales y emprendimiento.",
+                    "provider": { "@type": "Organization", "name": "Visium Digital" }
+                }
+            }
+        </script>
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-HL7Y4PVPL0"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+                dataLayer.push(arguments);
+            }
+            gtag("js", new Date());
+            gtag("config", "G-HL7Y4PVPL0");
+        </script>
+        <link rel="shortcut icon" href="img/fav.png" type="image/x-icon" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+            rel="stylesheet"
+        />
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script>
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            ink: "#17243A",
+                            mut: "#596575",
+                            bar: "#F1F4F7",
+                            line: "#DCE3EA",
+                            mint: "#B8E64C",
+                            yel: "#FFD84D",
+                            blu: "#78B7FF",
+                            pnk: "#FF8066",
+                            grn: "#B8E64C",
+                            cya: "#55DDE0",
+                            lav: "#B5A0FF",
+                            pur: "#A994F5",
+                            pnk2: "#FFB3D1",
+                        },
+                        fontFamily: {
+                            sans: ["Inter", "system-ui", "sans-serif"],
+                            mono: ["JetBrains Mono", "ui-monospace", "monospace"],
+                        },
+                        keyframes: {
+                            pop: { from: { opacity: 0, transform: "scale(.85) translateY(16px)" } },
+                            mq: { to: { transform: "translateX(-50%)" } },
+                        },
+                        animation: { pop: "pop .7s cubic-bezier(.2,.8,.2,1) backwards", mq: "mq 40s linear infinite" },
+                    },
+                },
+            };
+        </script>
+        <style type="text/tailwindcss">
+            @layer components {
+                .wrap {
+                    @apply mx-auto w-full max-w-screen-2xl px-4 sm:px-8 lg:px-12;
+                }
+                .lbl {
+                    @apply font-mono text-xs uppercase tracking-[.02em] text-mut;
+                }
+                .btn {
+                    @apply inline-flex items-center bg-white px-4 py-3.5 font-mono text-[.72rem] font-medium uppercase tracking-[.02em] text-ink transition-colors;
+                }
+                .go {
+                    @apply inline-flex h-10 w-10 shrink-0 items-center justify-center bg-mint transition-transform hover:translate-x-1;
+                }
+                .h2 {
+                    @apply text-[clamp(2rem,4.4vw,3.5rem)] font-light leading-[1.05] tracking-[-.035em];
+                }
+                .blk {
+                    @apply flex flex-col justify-between p-3 font-mono text-[.62rem] uppercase animate-pop transition-transform hover:z-10 hover:scale-105 motion-reduce:animate-none;
+                }
+            }
+            html {
+                scroll-behavior: smooth;
+                scroll-padding-top: 5.5rem;
+            }
+            @media (prefers-reduced-motion: reduce) {
+                html {
+                    scroll-behavior: auto;
+                }
+            }
+        </style>
+    </head>
+    <body class="bg-white font-sans leading-relaxed text-ink antialiased">
+        <header class="sticky top-0 z-50 bg-white pb-2 pt-4">
+            <div class="wrap">
+                <div class="flex items-center justify-between gap-4 bg-bar py-2 pl-4 pr-2">
+                    <a href="#inicio" aria-label="Visium Digital, inicio"
+                        ><img src="img/logo_v.svg" alt="Visium Digital" class="block h-10"
+                    /></a>
+                    <nav
+                        class="hidden gap-7 font-mono text-[.72rem] uppercase tracking-[.02em] lg:flex"
+                        aria-label="Principal"
+                    >
+                        <a class="hover:text-mut" href="#programa">El programa</a
+                        ><a class="hover:text-mut" href="#recorrido">Recorrido</a
+                        ><a class="hover:text-mut" href="#ejemplo">Ejemplo</a
+                        ><a class="hover:text-mut" href="#metodo">Cómo trabajamos</a
+                        ><a class="hover:text-mut" href="#contacto">Contacto</a>
+                    </nav>
+                    <div class="flex items-center gap-1.5">
+                        <a
+                            class="btn hidden lg:inline-flex hover:bg-[#B8E64C] hover:text-[#17243A]"
+                            href="https://cal.com/visium-digital-z0lnvg"
+                            target="_blank"
+                            rel="noopener"
+                            >Agenda una reunión</a
+                        >
+                        <a
+                            class="go"
+                            href="https://cal.com/visium-digital-z0lnvg"
+                            target="_blank"
+                            rel="noopener"
+                            aria-label="Agendar reunión"
+                            ><svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="#17243A"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <path d="M5 12h14M13 6l6 6-6 6" /></svg
+                        ></a>
+                        <button
+                            id="burger"
+                            class="grid h-10 w-10 place-items-center bg-white lg:hidden"
+                            aria-expanded="false"
+                            aria-controls="menu"
+                            aria-label="Abrir menú"
+                        >
+                            <svg
+                                width="18"
+                                height="18"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="#17243A"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                            >
+                                <path d="M4 8h16M4 16h16" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div id="menu" class="mt-1.5 hidden bg-bar px-4 lg:!hidden">
+                    <a class="block border-b border-line py-3.5 font-mono text-[.8rem] uppercase" href="#programa"
+                        >El programa</a
+                    ><a class="block border-b border-line py-3.5 font-mono text-[.8rem] uppercase" href="#recorrido"
+                        >Recorrido</a
+                    ><a class="block border-b border-line py-3.5 font-mono text-[.8rem] uppercase" href="#ejemplo"
+                        >Ejemplo</a
+                    ><a class="block border-b border-line py-3.5 font-mono text-[.8rem] uppercase" href="#metodo"
+                        >Cómo trabajamos</a
+                    ><a class="block py-3.5 font-mono text-[.8rem] uppercase" href="#contacto">Contacto</a>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <div
+                id="inicio"
+                class="wrap grid items-center gap-10 pb-16 pt-12 lg:grid-cols-[1.05fr_1fr] lg:pb-20 lg:pt-16"
+            >
+                <div>
+                    <span class="lbl">[01] Finanzas · Tecnología · Emprendimiento</span>
+                    <h1 class="mt-5 text-[clamp(2.6rem,6vw,5.25rem)] font-light leading-[0.9] tracking-[-.070em]">
+                        Aprender sobre dinero también es
+                        <span class="text-[#527FCE]">aprender a decidir.</span>
+                    </h1>
+                    <p class="mt-6 max-w-[34rem] text-[1.1rem] text-ink/70">
+                        Dos jornadas presenciales para acercar las finanzas y el emprendimiento a niños y jóvenes, con actividades prácticas adaptadas a cada colegio.
+                    </p>
+                    <div class="mt-8 flex items-center gap-1.5">
+                        <a class="btn !bg-[#17243A] !text-white hover:!bg-[#527FCE]" href="#programa">Ver el programa</a>
+                        <a class="go" href="#programa" aria-label="Ir al programa"
+                            ><svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="#17243A"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <path d="M5 12h14M13 6l6 6-6 6" /></svg
+                        ></a>
+                    </div>
+                </div>
+                <div
+                    class="mx-auto grid aspect-square w-full max-w-[40rem] grid-cols-6 grid-rows-6 justify-self-center"
+                    aria-hidden="true"
+                >
+                    <div class="blk bg-yel [grid-area:1/3/3/5]" style="animation-delay: 150ms">
+                        <svg
+                            viewBox="0 0 48 48"
+                            fill="none"
+                            stroke="#17243A"
+                            stroke-width="2.2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            class="w-[46%] max-w-14"
+                        >
+                            <circle cx="24" cy="24" r="18" />
+                            <path d="M24 14v20M29 18.5c-1-2-9-2.5-9 1.5s9 2 9 6-8 4-9 1.5" /></svg
+                        ><b class="font-medium">Dinero</b>
+                    </div>
+                    <div class="blk bg-pnk [grid-area:1/5/3/7]" style="animation-delay: 240ms">
+                        <svg
+                            viewBox="0 0 48 48"
+                            fill="none"
+                            stroke="#17243A"
+                            stroke-width="2.2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            class="w-[46%] max-w-14"
+                        >
+                            <path d="M8 40h32M14 40V26M24 40V12M34 40V20" /></svg
+                        ><b class="font-medium">Presupuesto</b>
+                    </div>
+                    <div class="blk bg-blu [grid-area:3/1/5/3]" style="animation-delay: 330ms">
+                        <svg
+                            viewBox="0 0 48 48"
+                            fill="none"
+                            stroke="#17243A"
+                            stroke-width="2.2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            class="w-[46%] max-w-14"
+                        >
+                            <path d="M6 36l12-12 8 8 16-18M32 14h10v10" /></svg
+                        ><b class="font-medium">Ahorro</b>
+                    </div>
+                    <div class="blk bg-grn [grid-area:3/3/4/6] !flex-row !items-end" style="animation-delay: 420ms">
+                        <span class="text-[clamp(1.4rem,4.4vw,2.4rem)] font-normal leading-none tracking-[-.04em]"
+                            >9+</span
+                        ><b class="font-medium">años</b>
+                    </div>
+                    <div class="blk bg-cya [grid-area:4/3/6/5]" style="animation-delay: 510ms">
+                        <svg
+                            viewBox="0 0 48 48"
+                            fill="none"
+                            stroke="#17243A"
+                            stroke-width="2.2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            class="w-[46%] max-w-14"
+                        >
+                            <path d="M17 31c-4-3-6-6-6-11a13 13 0 0 1 26 0c0 5-2 8-6 11v4H17zM19 41h10" /></svg
+                        ><b class="font-medium">Emprender</b>
+                    </div>
+                    <div class="blk bg-lav [grid-area:4/5/7/7]" style="animation-delay: 600ms">
+                        <svg
+                            viewBox="0 0 48 48"
+                            fill="none"
+                            stroke="#17243A"
+                            stroke-width="2.2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            class="w-[46%] max-w-14"
+                        >
+                            <circle cx="24" cy="24" r="18" />
+                            <path d="M15 25l6 6 12-13" /></svg
+                        ><b class="font-medium">Proyecto final</b>
+                    </div>
+                    <div class="blk bg-pur [grid-area:5/1/7/3]" style="animation-delay: 690ms">
+                        <svg
+                            viewBox="0 0 48 48"
+                            fill="none"
+                            stroke="#17243A"
+                            stroke-width="2.2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            class="w-[46%] max-w-14"
+                        >
+                            <rect x="7" y="12" width="34" height="24" rx="4" />
+                            <path d="M7 20h34M13 30h8" /></svg
+                        ><b class="font-medium">Dinero digital</b>
+                    </div>
+                    <div class="blk bg-pnk2 [grid-area:6/3/7/5]" style="animation-delay: 780ms">
+                        <b class="mt-auto font-medium">Presencial</b>
+                    </div>
+                </div>
+            </div>
+
+            <div class="overflow-hidden border-y border-line py-4" aria-hidden="true">
+                <div
+                    class="flex w-max animate-mq gap-10 font-mono text-[.8rem] uppercase tracking-[.35em] text-mut motion-reduce:animate-none"
+                >
+                    <span class="after:ml-10 after:text-[#527FCE] after:content-['/']">Ahorro</span
+                    ><span class="after:ml-10 after:text-[#527FCE] after:content-['/']">Presupuesto</span
+                    ><span class="after:ml-10 after:text-[#527FCE] after:content-['/']">Crédito</span
+                    ><span class="after:ml-10 after:text-[#527FCE] after:content-['/']">Deuda</span
+                    ><span class="after:ml-10 after:text-[#527FCE] after:content-['/']">Inversión</span
+                    ><span class="after:ml-10 after:text-[#527FCE] after:content-['/']">Fintech</span
+                    ><span class="after:ml-10 after:text-[#527FCE] after:content-['/']">Emprendimiento</span
+                    ><span class="after:ml-10 after:text-[#527FCE] after:content-['/']">Marca</span
+                    ><span class="after:ml-10 after:text-[#527FCE] after:content-['/']">Ahorro</span
+                    ><span class="after:ml-10 after:text-[#527FCE] after:content-['/']">Presupuesto</span
+                    ><span class="after:ml-10 after:text-[#527FCE] after:content-['/']">Crédito</span
+                    ><span class="after:ml-10 after:text-[#527FCE] after:content-['/']">Deuda</span
+                    ><span class="after:ml-10 after:text-[#527FCE] after:content-['/']">Inversión</span
+                    ><span class="after:ml-10 after:text-[#527FCE] after:content-['/']">Fintech</span
+                    ><span class="after:ml-10 after:text-[#527FCE] after:content-['/']">Emprendimiento</span
+                    ><span class="after:ml-10 after:text-[#527FCE] after:content-['/']">Marca</span>
+                </div>
+            </div>
+
+            <section class="pt-12">
+                <div class="wrap">
+                    <div class="rv grid grid-cols-2 border-t border-ink lg:grid-cols-4">
+                        <div class="border-b border-line py-6 pr-4 lg:border-b-0">
+                            <b
+                                class="block font-mono text-[clamp(2.4rem,6vw,4.2rem)] font-normal leading-none tracking-[-.05em]"
+                                >9+</b
+                            ><span class="mt-2.5 block text-[.9rem] text-mut"
+                                >años: edad desde la que aplica (aprox.)</span
+                            >
+                        </div>
+                        <div class="border-b border-line py-6 pr-4 lg:border-b-0">
+                            <b
+                                class="block font-mono text-[clamp(2.4rem,6vw,4.2rem)] font-normal leading-none tracking-[-.05em]"
+                                >4</b
+                            ><span class="mt-2.5 block text-[.9rem] text-mut">módulos de aprendizaje</span>
+                        </div>
+                        <div class="border-b border-line py-6 pr-4 lg:border-b-0">
+                            <b
+                                class="block font-mono text-[clamp(2.4rem,6vw,4.2rem)] font-normal leading-none tracking-[-.05em]"
+                                >7</b
+                            ><span class="mt-2.5 block text-[.9rem] text-mut"
+                                >pasos para llevar una idea a proyecto</span
+                            >
+                        </div>
+                        <div class="border-b border-line py-6 pr-4 lg:border-b-0">
+                            <b
+                                class="block font-mono text-[clamp(2.4rem,6vw,4.2rem)] font-normal leading-none tracking-[-.05em]"
+                                >2</b
+                            ><span class="mt-2.5 block text-[.9rem] text-mut">jornadas presenciales</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="programa" class="py-16 lg:py-28">
+                <div class="wrap">
+                    <div class="rv mb-12 grid gap-5 lg:grid-cols-[12rem_1fr] lg:gap-8">
+                        <span class="lbl">[02] El programa</span>
+                        <h2 class="h2 max-w-3xl">
+                            Del dinero a las ideas:
+                            <span class="text-[#527FCE]">aprender haciendo.</span>
+                        </h2>
+                    </div>
+                    <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+                        <article
+                            class="rv flex min-h-80 flex-col justify-between bg-yel p-6 transition-transform duration-300 hover:-translate-y-1.5"
+                            style="--d: 0"
+                        >
+                            <span class="font-mono text-xs">01</span>
+                            <div>
+                                <h3 class="mb-3 text-[1.7rem] font-normal leading-[1.05] tracking-[-.035em]">
+                                    Dinero y finanzas
+                                </h3>
+                                <p class="text-[.95rem] text-ink/75">
+                                    Presupuesto, ahorro, crédito, deuda e inversión introductoria.
+                                </p>
+                            </div>
+                        </article>
+                        <article
+                            class="rv flex min-h-80 flex-col justify-between bg-blu p-6 transition-transform duration-300 hover:-translate-y-1.5"
+                            style="--d: 1"
+                        >
+                            <span class="font-mono text-xs">02</span>
+                            <div>
+                                <h3 class="mb-3 text-[1.7rem] font-normal leading-[1.05] tracking-[-.035em]">
+                                    Nuevas herramientas
+                                </h3>
+                                <p class="text-[.95rem] text-ink/75">
+                                    Medios de pago, dinero digital, tecnología financiera (fintech) y herramientas
+                                    digitales.
+                                </p>
+                            </div>
+                        </article>
+                        <article
+                            class="rv flex min-h-80 flex-col justify-between bg-pnk p-6 transition-transform duration-300 hover:-translate-y-1.5"
+                            style="--d: 2"
+                        >
+                            <span class="font-mono text-xs">03</span>
+                            <div>
+                                <h3 class="mb-3 text-[1.7rem] font-normal leading-[1.05] tracking-[-.035em]">
+                                    Crear y comunicar
+                                </h3>
+                                <p class="text-[.95rem] text-ink/75">
+                                    Emprendimiento, modelo de negocio, marca, marketing y ventas.
+                                </p>
+                            </div>
+                        </article>
+                        <article
+                            class="rv flex min-h-80 flex-col justify-between bg-grn p-6 transition-transform duration-300 hover:-translate-y-1.5"
+                            style="--d: 3"
+                        >
+                            <span class="font-mono text-xs">04</span>
+                            <div>
+                                <h3 class="mb-3 text-[1.7rem] font-normal leading-[1.05] tracking-[-.035em]">
+                                    Llevarlo a proyecto
+                                </h3>
+                                <p class="text-[.95rem] text-ink/75">
+                                    Inteligencia artificial (IA), presentación del proyecto y reflexión sobre las
+                                    decisiones tomadas.
+                                </p>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <section id="recorrido" class="bg-bar py-16 lg:py-28">
+                <div class="wrap">
+                    <div class="rv mb-12 grid gap-5 lg:grid-cols-[12rem_1fr] lg:gap-8">
+                        <span class="lbl">[03] Recorrido</span>
+                        <h2 class="h2 max-w-3xl">
+                            De entender el dinero <span class="text-[#527FCE]">a presentar un proyecto.</span>
+                        </h2>
+                    </div>
+                    <ol class="rv border-t border-ink p-0">
+                        <li
+                            class="group flex items-baseline gap-6 border-b border-line py-4 text-[clamp(1.3rem,3vw,2rem)] font-light tracking-[-.03em] transition-[padding] hover:pl-4"
+                        >
+                            <span class="min-w-8 font-mono text-xs tracking-normal text-mut">01</span>Dinero
+                        </li>
+                        <li
+                            class="group flex items-baseline gap-6 border-b border-line py-4 text-[clamp(1.3rem,3vw,2rem)] font-light tracking-[-.03em] transition-[padding] hover:pl-4"
+                        >
+                            <span class="min-w-8 font-mono text-xs tracking-normal text-mut">02</span>Finanzas
+                        </li>
+                        <li
+                            class="group flex items-baseline gap-6 border-b border-line py-4 text-[clamp(1.3rem,3vw,2rem)] font-light tracking-[-.03em] transition-[padding] hover:pl-4"
+                        >
+                            <span class="min-w-8 font-mono text-xs tracking-normal text-mut">03</span>Herramientas
+                            digitales
+                        </li>
+                        <li
+                            class="group flex items-baseline gap-6 border-b border-line py-4 text-[clamp(1.3rem,3vw,2rem)] font-light tracking-[-.03em] transition-[padding] hover:pl-4"
+                        >
+                            <span class="min-w-8 font-mono text-xs tracking-normal text-mut">04</span>Emprendimiento
+                        </li>
+                        <li
+                            class="group flex items-baseline gap-6 border-b border-line py-4 text-[clamp(1.3rem,3vw,2rem)] font-light tracking-[-.03em] transition-[padding] hover:pl-4"
+                        >
+                            <span class="min-w-8 font-mono text-xs tracking-normal text-mut">05</span>Modelo de negocio
+                        </li>
+                        <li
+                            class="group flex items-baseline gap-6 border-b border-line py-4 text-[clamp(1.3rem,3vw,2rem)] font-light tracking-[-.03em] transition-[padding] hover:pl-4"
+                        >
+                            <span class="min-w-8 font-mono text-xs tracking-normal text-mut">06</span>Marca
+                        </li>
+                        <li
+                            class="group flex items-baseline gap-6 border-b border-line py-4 text-[clamp(1.3rem,3vw,2rem)] font-light tracking-[-.03em] transition-[padding] hover:pl-4"
+                        >
+                            <span class="min-w-8 font-mono text-xs tracking-normal text-mut">07</span>Presentación
+                        </li>
+                    </ol>
+                </div>
+            </section>
+
+            <section id="ejemplo" class="py-16 lg:py-28">
+                <div class="wrap">
+                    <div class="rv mb-12 grid gap-5 lg:grid-cols-[12rem_1fr] lg:gap-8">
+                        <span class="lbl">[04] Ejemplo</span>
+                        <h2 class="h2 max-w-3xl">
+                            De una idea a un proyecto: <span class="text-[#527FCE]">aprender poniéndolo en práctica.</span>
+                        </h2>
+                    </div>
+                    <div class="grid gap-10 lg:grid-cols-[12rem_1fr] lg:gap-8">
+                        <p class="lbl">Ejemplo ilustrativo. Cada programa se adapta al grupo.</p>
+                        <div>
+                            <p class="rv mb-8 max-w-2xl text-[1.1rem] text-ink/75">
+                                Cada equipo crea un pequeño negocio escolar y lo lleva de la idea a la presentación,
+                                pasando por los cuatro módulos del programa.
+                            </p>
+                            <ol class="border-t border-ink p-0 list-none">
+                                <li
+                                    class="rv grid gap-3 border-b border-line py-5 sm:grid-cols-[3rem_11rem_1fr] sm:items-baseline"
+                                >
+                                    <span class="font-mono text-xs text-mut">01</span
+                                    ><span class="w-fit bg-yel px-2.5 py-1 font-mono text-[.68rem] uppercase"
+                                        >Dinero y finanzas</span
+                                    >
+                                    <p class="text-[1.02rem] text-ink/80">
+                                        Definen cuánto dinero necesita su pequeño negocio y se ponen una meta de ahorro
+                                        para lograrlo.
+                                    </p>
+                                </li>
+                                <li
+                                    class="rv grid gap-3 border-b border-line py-5 sm:grid-cols-[3rem_11rem_1fr] sm:items-baseline"
+                                >
+                                    <span class="font-mono text-xs text-mut">02</span
+                                    ><span class="w-fit bg-blu px-2.5 py-1 font-mono text-[.68rem] uppercase"
+                                        >Nuevas herramientas</span
+                                    >
+                                    <p class="text-[1.02rem] text-ink/80">
+                                        Comparan cómo cobrar (efectivo, transferencia o pago digital) y eligen la opción
+                                        que mejor les funciona.
+                                    </p>
+                                </li>
+                                <li
+                                    class="rv grid gap-3 border-b border-line py-5 sm:grid-cols-[3rem_11rem_1fr] sm:items-baseline"
+                                >
+                                    <span class="font-mono text-xs text-mut">03</span
+                                    ><span class="w-fit bg-pnk px-2.5 py-1 font-mono text-[.68rem] uppercase"
+                                        >Crear y comunicar</span
+                                    >
+                                    <p class="text-[1.02rem] text-ink/80">
+                                        Deciden qué venden, a quién y a qué precio; después le dan nombre, marca y un
+                                        mensaje claro.
+                                    </p>
+                                </li>
+                                <li
+                                    class="rv grid gap-3 border-b border-line py-5 sm:grid-cols-[3rem_11rem_1fr] sm:items-baseline"
+                                >
+                                    <span class="font-mono text-xs text-mut">04</span
+                                    ><span class="w-fit bg-grn px-2.5 py-1 font-mono text-[.68rem] uppercase"
+                                        >Llevarlo a proyecto</span
+                                    >
+                                    <p class="text-[1.02rem] text-ink/80">
+                                        Presentan el proyecto ante el curso y conversan sobre las decisiones que tomaron
+                                        y por qué.
+                                    </p>
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="metodo" class="bg-bar py-16 lg:py-28">
+                <div class="wrap">
+                    <div class="rv mb-12 grid gap-5 lg:grid-cols-[12rem_1fr] lg:gap-8">
+                        <span class="lbl">[05] Una propuesta a la medida</span>
+                        <h2 class="h2 max-w-3xl">
+                            Cada colegio es diferente.
+                            <span class="text-[#527FCE]">La propuesta también debe serlo.</span>
+                        </h2>
+                    </div>
+                    <div class="grid gap-10 md:grid-cols-3 md:gap-8">
+                        <div class="rv border-t border-ink pt-4" style="--d: 0">
+                            <span class="lbl">Paso 01</span>
+                            <h3 class="mb-3 mt-10 text-[1.9rem] font-normal leading-[1.05] tracking-[-.035em]">
+                                Diagnóstico
+                            </h3>
+                            <p class="max-w-[22rem] text-ink/70">
+                                Entendemos al grupo, a la institución y la necesidad real.
+                            </p>
+                        </div>
+                        <div class="rv border-t border-ink pt-4" style="--d: 1">
+                            <span class="lbl">Paso 02</span>
+                            <h3 class="mb-3 mt-10 text-[1.9rem] font-normal leading-[1.05] tracking-[-.035em]">
+                                Diseño
+                            </h3>
+                            <p class="max-w-[22rem] text-ink/70">
+                                Organizamos una propuesta acorde al grupo y al calendario escolar.
+                            </p>
+                        </div>
+                        <div class="rv border-t border-ink pt-4" style="--d: 2">
+                            <span class="lbl">Paso 03</span>
+                            <h3 class="mb-3 mt-10 text-[1.9rem] font-normal leading-[1.05] tracking-[-.035em]">
+                                Implementación
+                            </h3>
+                            <p class="max-w-[22rem] text-ink/70">
+                                Orientamos las actividades para que cada jornada conecte con la realidad del grupo y sus objetivos.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="contacto" class="bg-ink py-16 text-white lg:py-28">
+                <div class="wrap grid gap-8">
+                    <span class="lbl !text-[#B8E64C]">[06] Contacto</span>
+                    <h2 class="h2 max-w-4xl">
+                        Preparemos a tus alumnos <span class="text-[#B8E64C]">para tomar mejores decisiones.</span>
+                    </h2>
+                    <p class="max-w-lg text-neutral-300">
+                        Cuéntanos sobre tu colegio, las edades de tus alumnos y lo que quieres impulsar. Diseñemos juntos una experiencia práctica de finanzas y emprendimiento.
+                    </p>
+                    <div class="flex flex-wrap gap-1.5">
+                        <a
+                            class="btn !bg-mint"
+                            href="https://cal.com/visium-digital-z0lnvg"
+                            target="_blank"
+                            rel="noopener"
+                            >Agenda una reunión</a
+                        >
+                        <a
+                            class="btn"
+                            href="https://wa.me/584241529071?text=Hola,%20quiero%20el%20programa%20de%20educaci%C3%B3n%20financiera%20para%20nuestro%20colegio."
+                            target="_blank"
+                            rel="noopener"
+                            >Escríbenos por WhatsApp</a
+                        >
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="overflow-hidden bg-bar pb-6 pt-14">
+            <div class="wrap">
+                <div class="mb-12 grid gap-8 md:grid-cols-[2fr_1fr_1fr]">
+                    <div>
+                        <img src="img/logo_v.svg" alt="Visium Digital" class="h-6" />
+                        <p class="mt-4 max-w-xs text-mut">Finanzas y emprendimiento para colegios. Aprender haciendo.</p>
+                    </div>
+                    <div>
+                        <h4 class="lbl mb-3.5">Contacto</h4>
+                        <ul class="space-y-1.5">
+                            <li>
+                                <a
+                                    class="hover:text-mut"
+                                    href="https://wa.me/584241529071"
+                                    target="_blank"
+                                    rel="noopener"
+                                    >(+58) 424 152 9071</a
+                                >
+                            </li>
+                            <li>
+                                <a class="hover:text-mut" href="mailto:visiumdigitalca@gmail.com"
+                                    >visiumdigitalca@gmail.com</a
+                                >
+                            </li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="lbl mb-3.5">Redes</h4>
+                        <ul class="space-y-1.5">
+                            <li>
+                                <a
+                                    class="hover:text-mut"
+                                    href="https://www.linkedin.com/company/visium-digital/"
+                                    target="_blank"
+                                    rel="noopener"
+                                    >LinkedIn</a
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    class="hover:text-mut"
+                                    href="https://www.instagram.com/visium.digital.c.a/"
+                                    target="_blank"
+                                    rel="noopener"
+                                    >Instagram</a
+                                >
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <p
+                    class="mb-6 select-none whitespace-nowrap text-[clamp(2.2rem,9.5vw,9rem)] font-light leading-none tracking-[.35em] text-transparent [-webkit-text-stroke:1px_#bcbcb5]"
+                    aria-hidden="true"
+                >
+                    VISIUM
+                </p>
+                <p class="text-[.8rem] text-mut">© 2026 Visium Digital. Todos los derechos reservados.</p>
+            </div>
+        </footer>
+
+        <a
+            class="fixed bottom-5 right-5 z-[60] grid h-14 w-14 place-items-center bg-[#25d366] shadow-lg transition-transform hover:scale-105"
+            href="https://wa.me/584241529071?text=Hola,%20me%20gustar%C3%ADa%20m%C3%A1s%20informaci%C3%B3n%20del%20programa%20para%20colegios."
+            target="_blank"
+            rel="noopener"
+            aria-label="WhatsApp"
+            ><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff">
+                <path
+                    d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.8 4.9-1.3A10 10 0 1 0 12 2zm5.3 14c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.100-1.500-1.100-2.800s.7-2 1-2.300c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c-.1.2-.3.4-.1.7.2.3.8 1.300 1.700 2.100 1.200 1 2.100 1.300 2.400 1.500.3.1.5.1.6-.1l.9-1.100c.2-.3.4-.2.6-.1l1.900.9c.3.1.5.2.5.3.1.2.1.7-.1 1.300z"
+                /></svg
+        ></a>
+
+        <script>
+            const b = document.getElementById("burger"),
+                m = document.getElementById("menu");
+            b.addEventListener("click", () => {
+                const o = m.classList.toggle("hidden");
+                b.setAttribute("aria-expanded", !o);
+            });
+            m.querySelectorAll("a").forEach((a) =>
+                a.addEventListener("click", () => {
+                    m.classList.add("hidden");
+                    b.setAttribute("aria-expanded", false);
+                })
+            );
+            const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+            const io = new IntersectionObserver(
+                (es) =>
+                    es.forEach((e) => {
+                        if (e.isIntersecting) {
+                            e.target.classList.remove("opacity-0", "translate-y-6");
+                            io.unobserve(e.target);
+                        }
+                    }),
+                { threshold: 0.12 }
+            );
+            document.querySelectorAll(".rv").forEach((el) => {
+                if (calm) return;
+                el.classList.add("opacity-0", "translate-y-6", "transition-all", "duration-700");
+                el.style.transitionDelay = (el.style.getPropertyValue("--d") || 0) * 90 + "ms";
+                io.observe(el);
+            });
+        </script>
+    </body>
+</html>
