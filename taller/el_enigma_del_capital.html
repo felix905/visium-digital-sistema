@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Enigma del Capital · Visium Digital</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
+    <!-- Tabler Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- jsPDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            400: '#34d399',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Outfit', sans-serif; }
+        .glow-gold { box-shadow: 0 0 25px rgba(245, 158, 11, 0.35); }
+        .wheel-container { position: relative; width: 220px; height: 220px; margin: 0 auto; }
+        .wheel-svg {
+            width: 100%; height: 100%;
+            transition: transform 3.2s cubic-bezier(0.15, 0.85, 0.25, 1);
+            filter: drop-shadow(0 8px 14px rgba(0,0,0,0.12));
+        }
+        .wheel-pointer {
+            position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+            width: 0; height: 0;
+            border-left: 12px solid transparent; border-right: 12px solid transparent;
+            border-top: 22px solid #f59e0b; z-index: 20;
+            filter: drop-shadow(0 3px 4px rgba(0,0,0,0.25));
+        }
+        .memory-card { perspective: 1000px; }
+        .memory-inner { transition: transform 0.45s; transform-style: preserve-3d; }
+        .memory-card.flipped .memory-inner { transform: rotateY(180deg); }
+        .memory-front, .memory-back { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+        .memory-back { transform: rotateY(180deg); }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-50 font-sans text-slate-800 antialiased selection:bg-emerald-500 selection:text-white">
+
+    <!-- HEADER PLANTILLA VISIUM -->
+    <header class="sticky top-0 z-50 pt-2 pb-3">
+        <div class="container mx-auto px-4">
+            <nav class="flex items-center justify-between text-sm font-normal bg-white/80 py-3 pl-2 pr-4 backdrop-blur-md rounded-xl shadow-sm border border-gray-100">
+                <a href="index.html" class="flex items-center">
+                    <img src="img/logo_v.svg" alt="Visium Digital" class="ml-3 h-7"
+                         onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\'font-bold text-emerald-600 text-lg\'>Visium Digital</span>'">
+                </a>
+                <div class="hidden md:block text-right">
+                    <div class="text-sm font-normal text-gray-800 leading-tight">Educación financiera</div>
+                   
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL: JUEGO ADAPTADO A LIGHT -->
+    <main class="max-w-7xl w-full mx-auto px-4 py-4">
+
+        <!-- BARRA DE CONTROL SUPERIOR -->
+        <section class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm mb-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-yellow-300 flex items-center justify-center text-white text-lg shadow">
+                        <i class="fa-solid fa-vault"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-display font-black text-lg sm:text-xl tracking-tight text-slate-900 leading-none">
+                            EL ENIGMA DEL CAPITAL
+                        </h1>
+                        <p class="text-[11px] text-slate-500 font-medium mt-0.5">Gran Desafío Financiero · 6 Fases · 5 Equipos</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <div class="bg-slate-50 border border-gray-200 px-3 py-1.5 rounded-xl flex items-center gap-2.5">
+                        <i class="fa-solid fa-stopwatch text-amber-500 text-sm"></i>
+                        <span id="globalTimerDisplay" class="font-mono font-black text-base sm:text-lg text-slate-900">00:00</span>
+                        <button id="timerToggleBtn" onclick="toggleGlobalTimer()"
+                                class="text-xs px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition">
+                            Iniciar
+                        </button>
+                        <button onclick="resetGlobalTimer()" title="Reiniciar reloj"
+                                class="text-xs p-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-600 transition">
+                            <i class="fa-solid fa-rotate-left"></i>
+                        </button>
+                    </div>
+
+                    <button onclick="openPodiumModal()"
+                            class="bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-white font-black text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-trophy"></i>
+                        <span class="hidden sm:inline">Podio Final</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- GRID PRINCIPAL -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+            <!-- COLUMNA IZQUIERDA -->
+            <aside class="lg:col-span-4 space-y-4">
+                <!-- Selección de equipo -->
+                <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="font-display font-bold text-sm uppercase tracking-wider text-slate-700">
+                            <i class="fa-solid fa-users text-amber-500 mr-1.5"></i> Selección de Equipo
+                        </h2>
+                        <span class="text-[11px] text-slate-500">Capital Base: $500</span>
+                    </div>
+                    <div id="groupSelectorGrid" class="grid grid-cols-5 gap-1.5 mb-3"></div>
+
+                    <div class="bg-slate-50 p-3 rounded-xl border border-gray-200 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold text-slate-500 uppercase">Nombre del Equipo</span>
+                            <span id="activeGroupBadge" class="text-[11px] font-bold text-amber-600">Equipo 1</span>
+                        </div>
+                        <input id="teamNameInput" type="text" oninput="updateTeamName(this.value)"
+                               placeholder="Ej. Lobos de Wall Street"
+                               class="w-full bg-white border border-gray-300 rounded-lg px-3 py-1.5 text-xs font-bold text-slate-800 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100">
+                        <div>
+                            <span class="text-[10px] font-bold text-slate-500 uppercase block mb-1">Avatar del Equipo</span>
+                            <div id="avatarPicker" class="flex items-center justify-between gap-1"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progreso en vivo -->
+                <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+                    <h2 class="font-display font-bold text-sm uppercase tracking-wider text-slate-700 mb-3">
+                        <i class="fa-solid fa-ranking-star text-emerald-500 mr-1.5"></i> Progreso y Tiempos en Vivo
+                    </h2>
+                    <div id="liveTimeTrackerList" class="space-y-2"></div>
+                </div>
+            </aside>
+
+            <!-- COLUMNA DERECHA -->
+            <section class="lg:col-span-8 flex flex-col gap-4">
+                <div id="activeGroupHeader" class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm"></div>
+                <div id="phaseWorkArea"
+                     class="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 shadow-sm flex-1 flex flex-col justify-between gap-4"></div>
+            </section>
+        </div>
+    </main>
+
+    <!-- FOOTER PLANTILLA VISIUM -->
+    <footer class="mt-16 pb-8">
+        <div class="container mx-auto px-4">
+       
+                <div class="mb-12 grid gap-8 md:grid-cols-[2fr_1fr_1fr]">
+                    <div>
+                        <img src="img/logo_v.svg" alt="Visium Digital" class="h-10" />
+                        <p class="mt-4 max-w-xs text-mut">Talleres de educación financiera y emprendimiento para colegios.</p>
+                    </div>
+                    <div>
+                        <h4 class="lbl mb-3.5">Contacto</h4>
+                        <ul class="space-y-1.5">
+                            <li>
+                                <a
+                                    class="hover:text-mut"
+                                    href="https://wa.me/584241529071"
+                                    target="_blank"
+                                    rel="noopener"
+                                    >(+58) 424 152 9071</a
+                                >
+                            </li>
+                            <li>
+                                <a class="hover:text-mut" href="mailto:visiumdigitalca@gmail.com"
+                                    >visiumdigitalca@gmail.com</a
+                                >
+                            </li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="lbl mb-3.5">Redes</h4>
+                        <ul class="space-y-1.5">
+                            <li>
+                                <a
+                                    class="hover:text-mut"
+                                    href="https://www.linkedin.com/company/visium-digital/"
+                                    target="_blank"
+                                    rel="noopener"
+                                    >LinkedIn</a
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    class="hover:text-mut"
+                                    href="https://www.instagram.com/visium.digital.c.a/"
+                                    target="_blank"
+                                    rel="noopener"
+                                    >Instagram</a
+                                >
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+             
+                <p class="text-[.8rem] text-mut">© 2026 Visium Digital. Todos los derechos reservados.</p>
+           
+        </div>
+    </footer>
+
+    <!-- MODAL FEEDBACK -->
+    <div id="feedbackModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white border border-gray-200 rounded-2xl max-w-md w-full p-5 shadow-2xl text-center space-y-4">
+            <div id="feedbackIcon" class="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center text-2xl"></div>
+            <h3 id="feedbackTitle" class="font-display font-black text-xl text-slate-900"></h3>
+            <p id="feedbackMessage" class="text-sm text-slate-600 leading-relaxed"></p>
+            <button onclick="closeFeedbackModal()"
+                    class="w-full py-3 bg-amber-500 hover:bg-amber-400 text-white font-black rounded-xl text-sm transition">
+                CONTINUAR
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL PODIO -->
+    <div id="podiumModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+        <div class="bg-white border border-amber-300 rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between border-b border-gray-200 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-trophy text-amber-500 text-2xl"></i>
+                    <h3 class="font-display font-black text-xl text-slate-900">PODIO DE CAMPEONES FINANCIEROS</h3>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="downloadGlobalPodiumPDF()"
+                            class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 transition shadow">
+                        <i class="fa-solid fa-file-pdf"></i> PDF Podio
+                    </button>
+                    <button onclick="closePodiumModal()" class="text-slate-400 hover:text-slate-700 text-lg p-1">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="podiumContent" class="space-y-3"></div>
+
+            <div class="bg-amber-50 p-3.5 rounded-xl border border-amber-200 text-center">
+                <span class="text-[11px] uppercase font-bold text-amber-600 block mb-1">Frase Colaborativa del Pizarrón</span>
+                <p class="font-display font-bold text-sm sm:text-base text-slate-800">
+                    "FINANZAS: NO NECESITAS SABER TODO PARA COMENZAR, PERO SÍ NECESITAS COMENZAR PARA APRENDER"
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // AUDIO SINTETIZADO
+        // ==========================================
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+        function ensureAudio() {
+            if (!audioCtx) audioCtx = new AudioCtx();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+        function playSound(type) {
+            try {
+                ensureAudio();
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                if (type === 'spin') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(320, now);
+                    osc.frequency.exponentialRampToValueAtTime(110, now + 0.08);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                    osc.start(now); osc.stop(now + 0.08);
+                } else if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.1);
+                    osc.frequency.setValueAtTime(783.99, now + 0.2);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                    osc.start(now); osc.stop(now + 0.4);
+                } else if (type === 'error') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(190, now);
+                    osc.frequency.linearRampToValueAtTime(130, now + 0.28);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                    osc.start(now); osc.stop(now + 0.3);
+                } else if (type === 'phase_complete') {
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, idx) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.connect(g); g.connect(audioCtx.destination);
+                        o.type = 'triangle';
+                        o.frequency.setValueAtTime(freq, now + idx * 0.11);
+                        g.gain.setValueAtTime(0.22, now + idx * 0.11);
+                        g.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.11 + 0.35);
+                        o.start(now + idx * 0.11);
+                        o.stop(now + idx * 0.11 + 0.35);
+                    });
+                }
+            } catch (e) { console.warn("Audio no disponible:", e); }
+        }
+
+        // ==========================================
+        // DATOS DE LAS FASES
+        // ==========================================
+        const avatarsList = [
+            { id: 'crown', icon: 'fa-crown', color: 'text-amber-500' },
+            { id: 'rocket', icon: 'fa-rocket', color: 'text-sky-500' },
+            { id: 'gem', icon: 'fa-gem', color: 'text-emerald-500' },
+            { id: 'bolt', icon: 'fa-bolt', color: 'text-purple-500' },
+            { id: 'dragon', icon: 'fa-dragon', color: 'text-rose-500' }
+        ];
+
+        const memoryConcepts = [
+            { id: 'dinero', label: 'Dinero', icon: 'fa-money-bill-wave', color: 'text-emerald-500' },
+            { id: 'alcancia', label: 'Alcancía', icon: 'fa-piggy-bank', color: 'text-pink-500' },
+            { id: 'cripto', label: 'Criptomonedas', icon: 'fa-bitcoin-sign', color: 'text-amber-500' },
+            { id: 'acciones', label: 'Acciones', icon: 'fa-chart-line', color: 'text-sky-500' },
+            { id: 'fijo', label: 'Interés Fijo', icon: 'fa-shield-halved', color: 'text-indigo-500' },
+            { id: 'variable', label: 'Interés Variable', icon: 'fa-wave-square', color: 'text-orange-500' },
+            { id: 'banco', label: 'Banco', icon: 'fa-building-columns', color: 'text-cyan-500' },
+            { id: 'exchange', label: 'Exchange', icon: 'fa-arrow-right-arrow-left', color: 'text-purple-500' }
+        ];
+
+        const moneyTimelineCorrect = [
+            { id: 't1', order: 1, title: 'Trueque de Bienes y Sal', desc: 'Intercambio directo de productos sin moneda física.', icon: 'fa-wheat-awn' },
+            { id: 't2', order: 2, title: 'Estatero de Lidia (Electrum)', desc: 'Primera moneda acuñada en oro y plata (siglo VII a.C.).', icon: 'fa-coins' },
+            { id: 't3', order: 3, title: 'Primeros Billetes de Papel', desc: 'Dinero fiduciario nacido en China y respaldado por reservas.', icon: 'fa-money-bill' },
+            { id: 't4', order: 4, title: 'Bancos y Tarjetas de Crédito', desc: 'Dinero bancario electrónico y líneas de crédito.', icon: 'fa-credit-card' },
+            { id: 't5', order: 5, title: 'Criptomonedas y Blockchain', desc: 'Activos digitales descentralizados como Bitcoin.', icon: 'fa-cubes' }
+        ];
+
+        const vaultQuestions = [
+            { prompt: "1. Primera moneda acuñada oficialmente en la antigua Lidia (actual Turquía):", answer: "ESTATERO", digits: 8 },
+            { prompt: "2. Primera criptomoneda creada en 2009 por Satoshi Nakamoto:", answer: "BITCOIN", digits: 7 },
+            { prompt: "3. Capital prestado por una entidad financiera con compromiso de pago e intereses:", answer: "CREDITO", digits: 7 },
+            { prompt: "4. Porción de los ingresos que se guarda y no se gasta en el presente:", answer: "AHORRO", digits: 6 }
+        ];
+
+        const triviaPool = [
+            { cat: "Broker vs Exchange", q: "¿Cuál es la principal diferencia entre un Broker y un Exchange?",
+              options: ["El Broker intermedia activos tradicionales; el Exchange conecta compradores y vendedores de cripto.",
+                        "El Broker solo vende criptomonedas y el Exchange solo vende propiedades.",
+                        "Son exactamente lo mismo, solo cambia el idioma."], correct: 0 },
+            { cat: "Renta Fija vs Variable", q: "¿Qué caracteriza a una inversión de Renta Variable frente a una de Renta Fija?",
+              options: ["Garantiza siempre el mismo porcentaje de ganancia mensual.",
+                        "Su rentabilidad no está garantizada y fluctúa según el mercado (ej. acciones).",
+                        "No permite retirar nunca el dinero invertido."], correct: 1 },
+            { cat: "Magnates e Inversionistas", q: "¿Quién es conocido como el 'Oráculo de Omaha' por su éxito invirtiendo a largo plazo?",
+              options: ["Elon Musk", "Warren Buffett", "Jeff Bezos"], correct: 1 },
+            { cat: "Crédito Inteligente", q: "¿Qué sucede si pagas únicamente el pago mínimo de una tarjeta de crédito cada mes?",
+              options: ["El banco te regala puntos y elimina los intereses.",
+                        "La deuda crece rápidamente por los intereses compuestos sobre el saldo pendiente.",
+                        "Se convierte automáticamente en una cuenta de ahorro."], correct: 1 },
+            { cat: "Blockchain", q: "¿Por qué se dice que la tecnología Blockchain es inmutable y segura?",
+              options: ["Porque un solo banco central guarda todas las contraseñas.",
+                        "Porque cada bloque está enlazado criptográficamente y validado por miles de nodos.",
+                        "Porque funciona sin conexión a internet."], correct: 1 },
+            { cat: "Ahorro vs Inversión", q: "¿Por qué dejar todo el dinero guardado sin invertir pierde poder adquisitivo con el tiempo?",
+              options: ["Por efecto de la inflación, que hace subir los precios de bienes y servicios.",
+                        "Porque los billetes caducan cada 2 años.",
+                        "Porque los bancos cobran 50% por guardar efectivo en casa."], correct: 0 }
+        ];
+
+        const phase5BudgetItems = [
+            { id: "g1", name: "Mercado y Alimentación Básica", val: 220, valid: true },
+            { id: "g2", name: "Servicios de Agua, Luz e Internet", val: 140, valid: true },
+            { id: "g3", name: "Transporte Diario y Salud", val: 110, valid: true },
+            { id: "g4", name: "Útiles y Material de Estudio", val: 80, valid: true },
+            { id: "g5", name: "Higiene Personal y Limpieza del Hogar", val: 50, valid: true },
+            { id: "g6", name: "Consola de Videojuegos Última Gen", val: 300, valid: false },
+            { id: "g7", name: "Zapatillas de Edición Limitada", val: 180, valid: false },
+            { id: "g8", name: "Suscripciones de Streaming y Juegos", val: 65, valid: false },
+            { id: "g9", name: "Comida Rápida y Antojos de Fin de Semana", val: 95, valid: false },
+            { id: "g10", name: "Entradas VIP a Conciertos y Cine", val: 130, valid: false },
+            { id: "g11", name: "Ropa de Marca de Temporada", val: 150, valid: false },
+            { id: "a1", name: "Fondo de Emergencia", val: 80, valid: true },
+            { id: "a2", name: "Mesada Planificada", val: 40, valid: true },
+            { id: "a3", name: "Alcancía sin Meta para Compras Impulsivas", val: 90, valid: false },
+            { id: "i1", name: "Acciones de NVIDIA (NVDA)", val: 70, valid: true },
+            { id: "i2", name: "Acciones de Apple (AAPL)", val: 50, valid: true },
+            { id: "i3", name: "Apuestas Deportivas Rápidas", val: 100, valid: false }
+        ];
+
+        const groupSecretFragments = {
+            1: [{ wordIndex: 1, target: "FINANZAS", clue: "Palabra única (8 letras): Ciencia y arte de administrar el dinero, los ingresos, ahorros e inversiones." }],
+            2: [{ wordIndex: 1, target: "NO", clue: "Palabra 1 (2 letras): Adverbio de negación." },
+                { wordIndex: 2, target: "NECESITAS", clue: "Palabra 2 (9 letras): Verbo que indica requerir o hacer falta algo (tú...)." },
+                { wordIndex: 3, target: "SABER", clue: "Palabra 3 (5 letras): Tener conocimiento o dominio sobre un tema." },
+                { wordIndex: 4, target: "TODO", clue: "Palabra 4 (4 letras): La totalidad completa de las cosas." }],
+            3: [{ wordIndex: 1, target: "PARA", clue: "Palabra 1 (4 letras): Preposición que indica finalidad o propósito." },
+                { wordIndex: 2, target: "COMENZAR", clue: "Palabra 2 (8 letras): Dar inicio o empezar una actividad o proyecto." }],
+            4: [{ wordIndex: 1, target: "PERO", clue: "Palabra 1 (4 letras): Conjunción adversativa que introduce una aclaración." },
+                { wordIndex: 2, target: "SI", clue: "Palabra 2 (2 letras): Adverbio de afirmación." },
+                { wordIndex: 3, target: "NECESITAS", clue: "Palabra 3 (9 letras): Verbo que indica que algo es indispensable (tú...)." },
+                { wordIndex: 4, target: "COMENZAR", clue: "Palabra 4 (8 letras): Dar el primer paso o iniciar." }],
+            5: [{ wordIndex: 1, target: "PARA", clue: "Palabra 1 (4 letras): Preposición que señala un objetivo o meta." },
+                { wordIndex: 2, target: "APRENDER", clue: "Palabra 2 (8 letras): Adquirir conocimientos nuevos mediante el estudio o la experiencia." }]
+        };
+
+        // ==========================================
+        // ESTADO GLOBAL
+        // ==========================================
+        let activeGroupId = 1;
+        let globalSeconds = 0;
+        let timerInterval = null;
+        let isSpinning = false;
+        let currentWheelRotation = 0;
+
+        function createShuffledDeck() {
+            const deck = [...memoryConcepts, ...memoryConcepts].map((item, index) => ({
+                uid: index, conceptId: item.id, label: item.label, icon: item.icon, color: item.color,
+                flipped: false, matched: false
+            }));
+            for (let i = deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [deck[i], deck[j]] = [deck[j], deck[i]];
+            }
+            return deck;
+        }
+
+        function createShuffledTimeline() {
+            const list = [...moneyTimelineCorrect];
+            for (let i = list.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [list[i], list[j]] = [list[j], list[i]];
+            }
+            if (list.every((item, idx) => item.order === idx + 1)) {
+                [list[0], list[1]] = [list[1], list[0]];
+            }
+            return list;
+        }
+
+        const groups = [1, 2, 3, 4, 5].map(id => ({
+            id, name: `Equipo ${id}`, avatar: avatarsList[id - 1], capital: 500, currentPhase: 1,
+            memoryDeck: createShuffledDeck(), flippedIndices: [], memoryLocked: false,
+            timelineOrder: createShuffledTimeline(), vaultCodeInput: "",
+            usedTriviaIndices: [], activeTriviaIndex: null, triviaScore: 0, triviaHistory: [],
+            selectedBudgetItems: {}, phase5BalanceInput: "",
+            secretWordInputs: ["", "", "", ""],
+            finished: false, finishTime: null, finishSeconds: null
+        }));
+
+        // ==========================================
+        // RELOJ
+        // ==========================================
+        function formatTime(sec) {
+            const m = Math.floor(sec / 60).toString().padStart(2, '0');
+            const s = (sec % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+        function toggleGlobalTimer() {
+            const btn = document.getElementById('timerToggleBtn');
+            if (timerInterval) {
+                clearInterval(timerInterval); timerInterval = null;
+                btn.textContent = 'Reanudar';
+                btn.classList.remove('bg-amber-500'); btn.classList.add('bg-emerald-600');
+            } else {
+                timerInterval = setInterval(() => {
+                    globalSeconds++;
+                    document.getElementById('globalTimerDisplay').textContent = formatTime(globalSeconds);
+                }, 1000);
+                btn.textContent = 'Pausar';
+                btn.classList.remove('bg-emerald-600'); btn.classList.add('bg-amber-500');
+            }
+        }
+        function resetGlobalTimer() {
+            if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+            globalSeconds = 0;
+            document.getElementById('globalTimerDisplay').textContent = '00:00';
+            const btn = document.getElementById('timerToggleBtn');
+            btn.textContent = 'Iniciar';
+            btn.classList.remove('bg-amber-500'); btn.classList.add('bg-emerald-600');
+        }
+
+        // ==========================================
+        // MODALES
+        // ==========================================
+        function showFeedback(type, title, message) {
+            const modal = document.getElementById('feedbackModal');
+            const iconBox = document.getElementById('feedbackIcon');
+            document.getElementById('feedbackTitle').textContent = title;
+            document.getElementById('feedbackMessage').textContent = message;
+            if (type === 'success') {
+                iconBox.className = 'w-14 h-14 rounded-2xl mx-auto flex items-center justify-center text-2xl bg-emerald-100 text-emerald-600 border border-emerald-200';
+                iconBox.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+            } else {
+                iconBox.className = 'w-14 h-14 rounded-2xl mx-auto flex items-center justify-center text-2xl bg-rose-100 text-rose-600 border border-rose-200';
+                iconBox.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+            }
+            modal.classList.remove('hidden'); modal.classList.add('flex');
+        }
+        function closeFeedbackModal() {
+            const modal = document.getElementById('feedbackModal');
+            modal.classList.add('hidden'); modal.classList.remove('flex');
+        }
+        function openPodiumModal() {
+            const modal = document.getElementById('podiumModal');
+            const container = document.getElementById('podiumContent');
+            const sorted = getSortedStandings();
+            container.innerHTML = sorted.map((g, idx) => {
+                const medalColors = [
+                    'border-amber-300 bg-amber-50 text-amber-700',
+                    'border-slate-300 bg-slate-100 text-slate-700',
+                    'border-orange-300 bg-orange-50 text-orange-700',
+                    'border-gray-200 bg-slate-50 text-slate-500',
+                    'border-gray-200 bg-slate-50 text-slate-500'
+                ];
+                return `
+                    <div class="p-3.5 rounded-2xl border ${medalColors[idx]} flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="font-display font-black text-lg w-7 text-center">#${idx + 1}</span>
+                            <div class="w-9 h-9 rounded-xl bg-white border border-gray-200 flex items-center justify-center">
+                                <i class="fa-solid ${g.avatar.icon} ${g.avatar.color}"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-sm text-slate-800">${g.name} <span class="text-[10px] text-slate-400">(Grupo ${g.id})</span></div>
+                                <div class="text-xs text-slate-500">
+                                    ${g.finished ? `<span class="text-emerald-600 font-bold"><i class="fa-solid fa-flag-checkered mr-1"></i>Completado en ${g.finishTime}</span>` : `En Fase ${g.currentPhase} de 6`}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-mono font-black text-base text-emerald-600">$${g.capital.toLocaleString()}</div>
+                            <div class="text-[10px] text-slate-400 uppercase">Capital Final</div>
+                        </div>
+                    </div>`;
+            }).join('');
+            modal.classList.remove('hidden'); modal.classList.add('flex');
+        }
+        function closePodiumModal() {
+            const modal = document.getElementById('podiumModal');
+            modal.classList.add('hidden'); modal.classList.remove('flex');
+        }
+
+        // ==========================================
+        // RENDERIZADO PANELES LATERALES
+        // ==========================================
+        function selectGroup(id) { activeGroupId = id; renderAll(); }
+        function updateTeamName(val) {
+            const group = groups.find(g => g.id === activeGroupId);
+            group.name = val.trim() || `Equipo ${group.id}`;
+            renderLiveTimeTracker(); renderActiveGroupHeader();
+        }
+        function selectAvatar(avatarId) {
+            const group = groups.find(g => g.id === activeGroupId);
+            const found = avatarsList.find(a => a.id === avatarId);
+            if (found) { group.avatar = found; renderAll(); }
+        }
+
+        function renderGroupSelector() {
+            const grid = document.getElementById('groupSelectorGrid');
+            grid.innerHTML = groups.map(g => {
+                const isActive = g.id === activeGroupId;
+                return `
+                    <button onclick="selectGroup(${g.id})" class="py-2 rounded-xl border font-display font-black text-xs transition flex flex-col items-center gap-1 ${
+                        isActive ? 'bg-amber-500 text-white border-amber-400 shadow-md scale-105' : 'bg-white text-slate-600 border-gray-200 hover:border-slate-400'
+                    }">
+                        <i class="fa-solid ${g.avatar.icon} ${isActive ? 'text-white' : g.avatar.color}"></i>
+                        <span>G${g.id}</span>
+                    </button>`;
+            }).join('');
+            const activeGroup = groups.find(g => g.id === activeGroupId);
+            document.getElementById('activeGroupBadge').textContent = `Grupo ${activeGroup.id}`;
+            document.getElementById('teamNameInput').value = activeGroup.name;
+            const avatarContainer = document.getElementById('avatarPicker');
+            avatarContainer.innerHTML = avatarsList.map(av => {
+                const selected = activeGroup.avatar.id === av.id;
+                return `
+                    <button onclick="selectAvatar('${av.id}')" class="w-9 h-9 rounded-lg border flex items-center justify-center transition ${
+                        selected ? 'bg-slate-100 border-amber-400 scale-105' : 'bg-white border-gray-200 hover:border-slate-300'
+                    }">
+                        <i class="fa-solid ${av.icon} ${av.color} text-sm"></i>
+                    </button>`;
+            }).join('');
+        }
+
+        function renderLiveTimeTracker() {
+            const list = document.getElementById('liveTimeTrackerList');
+            list.innerHTML = groups.map(g => {
+                const isSelected = g.id === activeGroupId;
+                return `
+                    <div onclick="selectGroup(${g.id})" class="cursor-pointer p-2.5 rounded-xl border transition flex items-center justify-between ${
+                        isSelected ? 'bg-emerald-50 border-emerald-300' : 'bg-white border-gray-200 hover:border-slate-300'
+                    }">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-white border border-gray-200 flex items-center justify-center">
+                                <i class="fa-solid ${g.avatar.icon} ${g.avatar.color} text-xs"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-xs text-slate-800 leading-tight">${g.name}</div>
+                                <div class="text-[10px] text-slate-500">
+                                    ${g.finished ? `<span class="text-emerald-600 font-bold">¡Meta! (${g.finishTime})</span>` : `Fase ${g.currentPhase}/6`}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="font-mono font-bold text-xs text-emerald-600 block">$${g.capital}</span>
+                            <span class="text-[10px] text-slate-400">Grupo ${g.id}</span>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        function renderActiveGroupHeader() {
+            const group = groups.find(g => g.id === activeGroupId);
+            const header = document.getElementById('activeGroupHeader');
+            const phaseNames = ["1. Memoria","2. Cronología","3. Bóveda 4D","4. Ruleta","5. Presupuesto","6. Pizarrón"];
+            header.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-slate-50 border border-gray-200 flex items-center justify-center text-xl">
+                            <i class="fa-solid ${group.avatar.icon} ${group.avatar.color}"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h2 class="font-display font-black text-lg text-slate-900">${group.name}</h2>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">Grupo ${group.id}</span>
+                            </div>
+                            <p class="text-xs text-slate-500">
+                                ${group.finished ? `<span class="text-emerald-600 font-bold"><i class="fa-solid fa-check-circle mr-1"></i>¡Desafío Completado en ${group.finishTime}!</span>` : `Supera las 6 fases en el menor tiempo posible`}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 px-4 py-2 rounded-xl text-right">
+                        <span class="text-[10px] uppercase font-bold text-slate-500 block">Capital Acumulado</span>
+                        <span class="font-mono font-black text-xl text-emerald-600">$${group.capital.toLocaleString()}</span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+                    ${phaseNames.map((label, idx) => {
+                        const phaseNum = idx + 1;
+                        const isDone = group.finished || group.currentPhase > phaseNum;
+                        const isCurrent = !group.finished && group.currentPhase === phaseNum;
+                        return `
+                            <div class="px-2 py-1.5 rounded-lg border text-center text-[11px] font-bold transition ${
+                                isDone ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
+                                : isCurrent ? 'bg-amber-50 border-amber-400 text-amber-700 shadow-sm'
+                                : 'bg-slate-50 border-gray-200 text-slate-400'
+                            }">${isDone ? '<i class="fa-solid fa-check mr-1"></i>' : ''}${label}</div>`;
+                    }).join('')}
+                </div>`;
+        }
+
+        // ==========================================
+        // RENDERIZADO FASES
+        // ==========================================
+        function renderPhaseContent() {
+            const group = groups.find(g => g.id === activeGroupId);
+            const container = document.getElementById('phaseWorkArea');
+            if (group.finished) {
+                const teamFragment = groupSecretFragments[group.id].map(c => c.target).join(" ");
+                container.innerHTML = `
+                    <div class="text-center py-8 space-y-4 my-auto">
+                        <div class="w-20 h-20 rounded-3xl bg-amber-100 border border-amber-300 mx-auto flex items-center justify-center text-4xl text-amber-500 shadow">
+                            <i class="fa-solid fa-crown"></i>
+                        </div>
+                        <h3 class="font-display font-black text-2xl text-slate-900">¡MISIÓN CUMPLIDA, ${group.name.toUpperCase()}!</h3>
+                        <p class="text-sm text-slate-600 max-w-md mx-auto">
+                            Han completado las 6 fases en un tiempo oficial de <strong class="text-amber-600 font-mono">${group.finishTime}</strong> con un capital total de <strong class="text-emerald-600 font-mono">$${group.capital.toLocaleString()}</strong>.
+                        </p>
+                        <div class="bg-amber-50 border border-amber-300 p-4 rounded-2xl max-w-md mx-auto">
+                            <span class="text-[11px] uppercase font-bold text-amber-600 block mb-1">Su Fragmento para el Pizarrón:</span>
+                            <span class="font-display font-black text-xl tracking-wider text-slate-900">"${teamFragment}"</span>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                            <button onclick="downloadTeamReportPDF(${group.id})" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-black rounded-xl text-sm shadow flex items-center gap-2 transition">
+                                <i class="fa-solid fa-file-pdf"></i> DESCARGAR INFORME PDF
+                            </button>
+                            <button onclick="openPodiumModal()" class="px-6 py-3 bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-white font-black rounded-xl text-sm shadow transition">
+                                VER PODIO
+                            </button>
+                        </div>
+                    </div>`;
+                return;
+            }
+            switch (group.currentPhase) {
+                case 1: renderPhase1Memory(container, group); break;
+                case 2: renderPhase2Timeline(container, group); break;
+                case 3: renderPhase3Vault(container, group); break;
+                case 4: renderPhase4Roulette(container, group); break;
+                case 5: renderPhase5Budget(container, group); break;
+                case 6: renderPhase6SecretPhrase(container, group); break;
+            }
+        }
+
+        // FASE 1
+        function renderPhase1Memory(container, group) {
+            const matchedPairs = group.memoryDeck.filter(c => c.matched).length / 2;
+            container.innerHTML = `
+                <div class="border-b border-gray-200 pb-3 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <span class="text-xs font-bold text-amber-600 uppercase tracking-wider">FASE 1: MEMORIA FINANCIERA (+$150)</span>
+                        <h3 class="font-display font-bold text-lg text-slate-900">Encuentra los 8 Pares de Conceptos</h3>
+                    </div>
+                    <span class="text-xs font-bold bg-slate-50 border border-gray-200 px-3 py-1.5 rounded-xl text-emerald-600">
+                        Pares: ${matchedPairs} / 8
+                    </span>
+                </div>
+                <div class="grid grid-cols-4 gap-2.5 sm:gap-3 my-auto">
+                    ${group.memoryDeck.map((card, idx) => {
+                        const isVisible = card.flipped || card.matched;
+                        return `
+                            <button onclick="flipMemoryCard(${idx})" class="h-20 sm:h-24 rounded-xl border transition flex flex-col items-center justify-center p-2 ${
+                                card.matched ? 'bg-emerald-50 border-emerald-400 shadow-inner'
+                                : isVisible ? 'bg-slate-100 border-amber-400 shadow-md'
+                                : 'bg-slate-50 border-gray-200 hover:border-slate-400'
+                            }">
+                                ${isVisible ? `
+                                    <i class="fa-solid ${card.icon} ${card.color} text-xl sm:text-2xl mb-1"></i>
+                                    <span class="text-[10px] sm:text-xs font-bold text-slate-700 text-center leading-tight">${card.label}</span>
+                                ` : `<i class="fa-solid fa-question text-slate-400 text-lg"></i>`}
+                            </button>`;
+                    }).join('')}
+                </div>`;
+        }
+
+        function flipMemoryCard(index) {
+            const group = groups.find(g => g.id === activeGroupId);
+            if (group.memoryLocked) return;
+            const card = group.memoryDeck[index];
+            if (card.flipped || card.matched) return;
+            card.flipped = true;
+            group.flippedIndices.push(index);
+            renderPhaseContent();
+            if (group.flippedIndices.length === 2) {
+                group.memoryLocked = true;
+                const [idx1, idx2] = group.flippedIndices;
+                const c1 = group.memoryDeck[idx1], c2 = group.memoryDeck[idx2];
+                if (c1.conceptId === c2.conceptId) {
+                    playSound('correct');
+                    c1.matched = true; c2.matched = true;
+                    group.flippedIndices = []; group.memoryLocked = false;
+                    renderPhaseContent();
+                    if (group.memoryDeck.every(c => c.matched)) {
+                        setTimeout(() => {
+                            playSound('phase_complete');
+                            group.capital += 150; group.currentPhase = 2;
+                            if (typeof confetti === 'function') confetti({ particleCount: 70, spread: 80 });
+                            showFeedback('success', '¡Fase 1 Superada!', 'Encontraron los 8 pares financieros. Suman +$150 y avanzan a la Fase 2.');
+                            renderAll();
+                        }, 350);
+                    }
+                } else {
+                    playSound('error');
+                    setTimeout(() => {
+                        c1.flipped = false; c2.flipped = false;
+                        group.flippedIndices = []; group.memoryLocked = false;
+                        renderPhaseContent();
+                    }, 750);
+                }
+            }
+        }
+
+        // FASE 2
+        function renderPhase2Timeline(container, group) {
+            container.innerHTML = `
+                <div class="border-b border-gray-200 pb-3">
+                    <span class="text-xs font-bold text-amber-600 uppercase tracking-wider">FASE 2: EVOLUCIÓN DEL DINERO (+$150)</span>
+                    <h3 class="font-display font-bold text-lg text-slate-900">Ordena Cronológicamente del Más Antiguo al Más Reciente</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Usa las flechas para ubicar arriba el origen histórico y abajo la era digital.</p>
+                </div>
+                <div class="space-y-2 my-auto">
+                    ${group.timelineOrder.map((item, idx) => `
+                        <div class="bg-slate-50 border border-gray-200 p-3 rounded-xl flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <span class="w-7 h-7 rounded-lg bg-white border border-gray-200 font-mono font-bold text-xs flex items-center justify-center text-amber-600">${idx + 1}</span>
+                                <div class="w-9 h-9 rounded-xl bg-white flex items-center justify-center text-sky-500"><i class="fa-solid ${item.icon}"></i></div>
+                                <div>
+                                    <div class="font-bold text-xs sm:text-sm text-slate-800">${item.title}</div>
+                                    <div class="text-[11px] text-slate-500">${item.desc}</div>
+                                </div>
+                            </div>
+                            <div class="flex flex-col gap-1">
+                                <button onclick="moveTimelineItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-2 py-1 rounded bg-slate-200 hover:bg-slate-300 disabled:opacity-30 text-xs text-slate-700"><i class="fa-solid fa-chevron-up"></i></button>
+                                <button onclick="moveTimelineItem(${idx}, 1)" ${idx === group.timelineOrder.length - 1 ? 'disabled' : ''} class="px-2 py-1 rounded bg-slate-200 hover:bg-slate-300 disabled:opacity-30 text-xs text-slate-700"><i class="fa-solid fa-chevron-down"></i></button>
+                            </div>
+                        </div>`).join('')}
+                </div>
+                <button onclick="checkPhase2Timeline()" class="w-full py-3.5 bg-sky-600 hover:bg-sky-500 text-white font-black rounded-xl text-sm transition shadow">
+                    VERIFICAR LÍNEA DE TIEMPO Y AVANZAR
+                </button>`;
+        }
+        function moveTimelineItem(index, direction) {
+            const group = groups.find(g => g.id === activeGroupId);
+            const targetIdx = index + direction;
+            if (targetIdx < 0 || targetIdx >= group.timelineOrder.length) return;
+            const temp = group.timelineOrder[index];
+            group.timelineOrder[index] = group.timelineOrder[targetIdx];
+            group.timelineOrder[targetIdx] = temp;
+            renderPhaseContent();
+        }
+        function checkPhase2Timeline() {
+            const group = groups.find(g => g.id === activeGroupId);
+            const isCorrect = group.timelineOrder.every((item, idx) => item.order === idx + 1);
+            if (isCorrect) {
+                playSound('phase_complete');
+                group.capital += 150; group.currentPhase = 3;
+                if (typeof confetti === 'function') confetti({ particleCount: 70, spread: 80 });
+                showFeedback('success', '¡Cronología Exacta!', 'Ordenaron perfectamente la evolución del dinero. Ganan +$150.');
+                renderAll();
+            } else {
+                playSound('error');
+                showFeedback('error', 'Orden Incorrecto', 'Algunos hitos históricos están fuera de secuencia.');
+            }
+        }
+
+        // FASE 3
+        function renderPhase3Vault(container, group) {
+            container.innerHTML = `
+                <div class="border-b border-gray-200 pb-3">
+                    <span class="text-xs font-bold text-amber-600 uppercase tracking-wider">FASE 3: CLAVE DE BÓVEDA DE 4 DÍGITOS (+$200)</span>
+                    <h3 class="font-display font-bold text-lg text-slate-900">Descifra el Código Numérico</h3>
+                    <p class="text-xs text-slate-600 mt-1 bg-slate-50 p-2.5 rounded-xl border border-gray-200">
+                        <i class="fa-solid fa-lock text-amber-500 mr-1"></i>
+                        Responde mentalmente las 4 preguntas. Cada dígito corresponde a la <strong>cantidad de letras</strong> de cada palabra respuesta.
+                    </p>
+                </div>
+                <div class="space-y-2.5 my-auto">
+                    ${vaultQuestions.map(item => `<div class="bg-slate-50 p-3 rounded-xl border border-gray-200 text-xs sm:text-sm text-slate-700 font-medium">${item.prompt}</div>`).join('')}
+                </div>
+                <div class="bg-amber-50 p-4 rounded-xl border border-amber-300 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <span class="font-bold text-xs text-amber-700 uppercase">Ingresa la Clave de 4 Dígitos:</span>
+                    <input type="text" maxlength="4" oninput="updateVaultCodeInput(this.value)" value="${group.vaultCodeInput}" placeholder="0000"
+                           class="w-36 bg-white border border-amber-400 rounded-xl px-4 py-2 text-center font-mono text-xl font-black tracking-widest text-amber-600 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100">
+                </div>
+                <button onclick="checkPhase3Vault()" class="w-full py-3.5 bg-amber-500 hover:bg-amber-400 text-white font-black rounded-xl text-sm transition shadow">
+                    ABRIR BÓVEDA Y PASAR A FASE 4
+                </button>`;
+        }
+        function updateVaultCodeInput(val) {
+            const group = groups.find(g => g.id === activeGroupId);
+            group.vaultCodeInput = val.replace(/\D/g, '').slice(0, 4);
+        }
+        function checkPhase3Vault() {
+            const group = groups.find(g => g.id === activeGroupId);
+            if (group.vaultCodeInput === "8776") {
+                playSound('phase_complete');
+                group.capital += 200; group.currentPhase = 4;
+                if (typeof confetti === 'function') confetti({ particleCount: 75, spread: 85 });
+                showFeedback('success', '¡Bóveda Abierta!', 'Clave 8776 verificada. Ganan +$200 y pasan a la Ruleta.');
+                renderAll();
+            } else {
+                playSound('error');
+                showFeedback('error', 'Clave Incorrecta', 'Cuenten bien las letras de cada una de las 4 respuestas.');
+            }
+        }
+
+        // FASE 4
+        function renderPhase4Roulette(container, group) {
+            const hasQuestion = group.activeTriviaIndex !== null;
+            const currentQ = hasQuestion ? triviaPool[group.activeTriviaIndex] : null;
+            container.innerHTML = `
+                <div class="border-b border-gray-200 pb-3 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <span class="text-xs font-bold text-amber-600 uppercase tracking-wider">FASE 4: RULETA DEL CONOCIMIENTO (+$200)</span>
+                        <h3 class="font-display font-bold text-lg text-slate-900">Consigue 4 Aciertos sin Repetir Preguntas</h3>
+                    </div>
+                    <span class="text-xs font-bold bg-slate-50 border border-gray-200 px-3 py-1.5 rounded-xl text-emerald-600">Aciertos: ${group.triviaScore} / 4</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center my-auto">
+                    <div class="md:col-span-5 flex flex-col items-center gap-3">
+                        <div class="wheel-container">
+                            <div class="wheel-pointer"></div>
+                            <svg id="triviaWheelSvg" viewBox="0 0 200 200" class="wheel-svg" style="transform: rotate(${currentWheelRotation}deg)">
+                                <circle cx="100" cy="100" r="96" fill="#f8fafc" stroke="#f59e0b" stroke-width="4"/>
+                                <path d="M100,100 L100,6 A94,94 0 0,1 181,53 Z" fill="#38bdf8"/>
+                                <path d="M100,100 L181,53 A94,94 0 0,1 181,147 Z" fill="#34d399"/>
+                                <path d="M100,100 L181,147 A94,94 0 0,1 100,194 Z" fill="#fbbf24"/>
+                                <path d="M100,100 L100,194 A94,94 0 0,1 19,147 Z" fill="#a78bfa"/>
+                                <path d="M100,100 L19,147 A94,94 0 0,1 19,53 Z" fill="#fb7185"/>
+                                <path d="M100,100 L19,53 A94,94 0 0,1 100,6 Z" fill="#2dd4bf"/>
+                                <circle cx="100" cy="100" r="24" fill="#ffffff" stroke="#f59e0b" stroke-width="3"/>
+                                <text x="100" y="106" text-anchor="middle" fill="#f59e0b" font-size="16" font-weight="bold">$</text>
+                            </svg>
+                        </div>
+                        <button onclick="spinTriviaWheel()" ${hasQuestion || isSpinning ? 'disabled' : ''}
+                                class="px-5 py-2.5 bg-gradient-to-r from-amber-500 to-yellow-400 disabled:opacity-40 text-white font-black rounded-xl text-xs shadow transition">
+                            <i class="fa-solid fa-rotate mr-1"></i> GIRAR RULETA
+                        </button>
+                    </div>
+                    <div class="md:col-span-7">
+                        ${hasQuestion ? `
+                            <div class="bg-amber-50 border border-amber-300 p-4 rounded-2xl space-y-3">
+                                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amber-200 text-amber-800">Categoría: ${currentQ.cat}</span>
+                                <p class="font-bold text-sm text-slate-900 leading-snug">${currentQ.q}</p>
+                                <div class="space-y-2">
+                                    ${currentQ.options.map((opt, oIdx) => `
+                                        <button onclick="answerTriviaQuestion(${oIdx})" class="w-full text-left p-2.5 rounded-xl bg-white hover:bg-slate-50 border border-gray-200 hover:border-amber-400 text-xs text-slate-700 transition">
+                                            <strong class="text-amber-600 mr-1">${String.fromCharCode(65 + oIdx)}.</strong> ${opt}
+                                        </button>`).join('')}
+                                </div>
+                            </div>` : `
+                            <div class="bg-slate-50 border border-gray-200 p-6 rounded-2xl text-center space-y-2">
+                                <i class="fa-solid fa-eye-slash text-2xl text-slate-400"></i>
+                                <p class="font-bold text-sm text-slate-700">Pregunta Oculta</p>
+                                <p class="text-xs text-slate-500">Presiona "Girar Ruleta" para revelar una pregunta nueva.</p>
+                            </div>`}
+                    </div>
+                </div>`;
+        }
+        function spinTriviaWheel() {
+            const group = groups.find(g => g.id === activeGroupId);
+            if (isSpinning || group.activeTriviaIndex !== null) return;
+            let available = triviaPool.map((_, i) => i).filter(i => !group.usedTriviaIndices.includes(i));
+            if (available.length === 0) { group.usedTriviaIndices = []; available = triviaPool.map((_, i) => i); }
+            isSpinning = true;
+            playSound('spin');
+            const chosenIdx = available[Math.floor(Math.random() * available.length)];
+            currentWheelRotation += 1080 + Math.floor(Math.random() * 360);
+            const wheelEl = document.getElementById('triviaWheelSvg');
+            if (wheelEl) wheelEl.style.transform = `rotate(${currentWheelRotation}deg)`;
+            setTimeout(() => {
+                isSpinning = false;
+                group.usedTriviaIndices.push(chosenIdx);
+                group.activeTriviaIndex = chosenIdx;
+                renderPhaseContent();
+            }, 3200);
+        }
+        function answerTriviaQuestion(optionIndex) {
+            const group = groups.find(g => g.id === activeGroupId);
+            const qObj = triviaPool[group.activeTriviaIndex];
+            const isCorrect = optionIndex === qObj.correct;
+            group.triviaHistory.push({ category: qObj.cat, question: qObj.q, chosenOption: qObj.options[optionIndex], isCorrect });
+            if (isCorrect) {
+                playSound('correct');
+                group.triviaScore++;
+                group.activeTriviaIndex = null;
+                if (typeof confetti === 'function') confetti({ particleCount: 55, spread: 70 });
+                if (group.triviaScore >= 4) {
+                    playSound('phase_complete');
+                    group.capital += 200; group.currentPhase = 5;
+                    showFeedback('success', '¡Ruleta Dominada!', 'Alcanzaron 4 respuestas correctas. Ganan +$200 y pasan al Presupuesto.');
+                    renderAll();
+                } else { renderPhaseContent(); }
+            } else {
+                playSound('error');
+                group.activeTriviaIndex = null;
+                showFeedback('error', 'Respuesta Incorrecta', 'Esa pregunta queda bloqueada. Giren nuevamente la ruleta.');
+                renderPhaseContent();
+            }
+        }
+
+        // FASE 5
+        function renderPhase5Budget(container, group) {
+            container.innerHTML = `
+                <div class="border-b border-gray-200 pb-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-emerald-600 uppercase tracking-wider">FASE 5: ACERTIJO DE PRESUPUESTO (+$300)</span>
+                        <span class="text-xs font-mono font-bold text-amber-600">Capital Disponible: $${group.capital}</span>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-slate-900 mt-1">Arma tu Presupuesto Mensual</h3>
+                    <p class="text-xs text-slate-600 mt-1 bg-emerald-50 p-2.5 rounded-xl border border-emerald-200 leading-relaxed">
+                        <i class="fa-solid fa-circle-info text-emerald-600 mr-1"></i>
+                        <strong>INSTRUCCIÓN:</strong> Con tus <strong>$${group.capital}</strong> ganados, calcula el presupuesto del mes considerando únicamente los <strong>ítems necesarios</strong> (descarta deseos) más el <strong>10% de ahorro</strong> y el <strong>10% de inversión</strong>. Selecciona los ítems correctos y escribe el saldo restante.
+                    </p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-[34vh] overflow-y-auto pr-1 py-1">
+                    ${phase5BudgetItems.map(item => {
+                        const isSelected = !!group.selectedBudgetItems[item.id];
+                        return `
+                            <div onclick="togglePhase5Item('${item.id}')" class="cursor-pointer p-3 rounded-xl border transition flex items-center justify-between ${
+                                isSelected ? 'bg-emerald-50 border-emerald-400 shadow-sm' : 'bg-white border-gray-200 hover:border-slate-300'
+                            }">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-5 h-5 rounded flex items-center justify-center border ${isSelected ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-400'}">
+                                        ${isSelected ? '<i class="fa-solid fa-check text-xs"></i>' : ''}
+                                    </div>
+                                    <div class="font-bold text-xs text-slate-700">${item.name}</div>
+                                </div>
+                                <div class="font-mono font-black text-sm text-amber-600">$${item.val}</div>
+                            </div>`;
+                    }).join('')}
+                </div>
+                <div class="bg-emerald-50 p-3.5 rounded-xl border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <span class="font-bold text-xs text-emerald-700 block">Presupuesto Restante del Mes ($):</span>
+                        <span class="text-[10px] text-slate-500">Calcula: $${group.capital} (Ingresos) - Ítems Necesarios - 10% Ahorro - 10% Inversión</span>
+                    </div>
+                    <input type="number" oninput="updatePhase5Balance(this.value)" value="${group.phase5BalanceInput || ''}" placeholder="Monto $"
+                           class="w-32 bg-white border border-emerald-400 rounded-xl px-3 py-2 text-center font-mono text-base font-black text-amber-600 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100">
+                </div>
+                <button onclick="submitPhase5Budget()" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-black rounded-xl text-sm transition flex items-center justify-center gap-2 shadow">
+                    <i class="fa-solid fa-calculator"></i> VALIDAR PRESUPUESTO Y AVANZAR
+                </button>`;
+        }
+        function togglePhase5Item(itemId) {
+            const group = groups.find(g => g.id === activeGroupId);
+            group.selectedBudgetItems[itemId] = !group.selectedBudgetItems[itemId];
+            renderPhaseContent();
+        }
+        function updatePhase5Balance(val) {
+            const group = groups.find(g => g.id === activeGroupId);
+            group.phase5BalanceInput = val;
+        }
+        function submitPhase5Budget() {
+            const group = groups.find(g => g.id === activeGroupId);
+            const cleanInput = String(group.phase5BalanceInput || '').replace(/[^0-9.-]/g, '').trim();
+            const userRemaining = parseInt(cleanInput, 10);
+            const selectionOk = phase5BudgetItems.every(item => !!group.selectedBudgetItems[item.id] === item.valid);
+            const expectedRemaining = 360;
+            if (!selectionOk) {
+                playSound('error');
+                showFeedback('error', 'Selección Incorrecta', 'Descarta deseos y riesgos; elige únicamente ítems necesarios, 10% ahorro y 10% inversión.');
+                return;
+            }
+            if (!isNaN(userRemaining) && userRemaining === expectedRemaining) {
+                playSound('phase_complete');
+                group.capital += 300; group.currentPhase = 6;
+                if (typeof confetti === 'function') confetti({ particleCount: 85, spread: 90 });
+                showFeedback('success', '¡Presupuesto Aprobado!', `Seleccionaron correctamente y calcularon el saldo exacto ($${expectedRemaining}). Ganan +$300.`);
+                renderAll();
+            } else {
+                playSound('error');
+                showFeedback('error', 'Cálculo Incorrecto', `Los ítems son correctos, pero el saldo no coincide. Resta a tus $${group.capital} el total de los ítems seleccionados.`);
+            }
+        }
+
+        // FASE 6
+        function renderPhase6SecretPhrase(container, group) {
+            const teamClues = groupSecretFragments[group.id];
+            container.innerHTML = `
+                <div class="border-b border-gray-200 pb-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-amber-600 uppercase tracking-wider">FASE 6: GRAN FINAL EN EL PIZARRÓN (+$500)</span>
+                        <span class="text-[11px] font-bold bg-amber-100 text-amber-700 border border-amber-300 px-2.5 py-0.5 rounded-lg">Fragmento del Equipo ${group.id}</span>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-slate-900 mt-1">Descifra tu Fragmento y Escríbelo en el Pizarrón</h3>
+                    <p class="text-xs text-slate-600 mt-1 bg-amber-50 p-2.5 rounded-xl border border-amber-200 leading-relaxed">
+                        <i class="fa-solid fa-chalkboard-user text-amber-600 mr-1"></i>
+                        <strong>INSTRUCCIÓN:</strong> Cada equipo tiene una parte de la frase secreta. Al validar tu fragmento, se detendrá tu reloj y <strong>debes escribirlo en el pizarrón</strong> para unir la frase completa.
+                    </p>
+                </div>
+                <div class="space-y-2.5 my-auto max-h-[34vh] overflow-y-auto pr-1">
+                    ${teamClues.map((item, idx) => `
+                        <div class="bg-slate-50 p-3 rounded-xl border border-gray-200 space-y-1.5">
+                            <p class="text-xs text-slate-600 leading-relaxed"><i class="fa-solid fa-key text-amber-500 mr-1.5"></i> ${item.clue}</p>
+                            <div class="flex items-center gap-2">
+                                <input type="text" oninput="updateSecretWord(${idx}, this.value)" value="${group.secretWordInputs[idx] || ''}" placeholder="Escribe la palabra..."
+                                       class="flex-1 bg-white border border-gray-300 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-mono font-black uppercase tracking-widest text-amber-600 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100">
+                                <span class="text-[10px] font-mono text-slate-500 bg-white px-2.5 py-1.5 rounded-lg border border-gray-200">${item.target.length} letras</span>
+                            </div>
+                        </div>`).join('')}
+                </div>
+                <button onclick="submitPhase6Secret()" class="w-full py-3.5 bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-white font-black rounded-xl text-sm transition flex items-center justify-center gap-2 shadow-lg glow-gold">
+                    <i class="fa-solid fa-flag-checkered"></i> VALIDAR FRAGMENTO Y CORRER AL PIZARRÓN
+                </button>`;
+        }
+        function updateSecretWord(idx, val) {
+            const group = groups.find(g => g.id === activeGroupId);
+            const clean = val.trim().toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            group.secretWordInputs[idx] = clean;
+        }
+        function submitPhase6Secret() {
+            const group = groups.find(g => g.id === activeGroupId);
+            const teamClues = groupSecretFragments[group.id];
+            const isMatch = teamClues.every((item, idx) => group.secretWordInputs[idx] === item.target);
+            if (isMatch) {
+                playSound('phase_complete');
+                group.capital += 500; group.finished = true;
+                group.finishSeconds = globalSeconds; group.finishTime = formatTime(globalSeconds);
+                const fullFragment = teamClues.map(c => c.target).join(" ");
+                if (typeof confetti === 'function') confetti({ particleCount: 150, spread: 110, origin: { y: 0.6 } });
+                renderAll();
+                downloadTeamReportPDF(group.id);
+                showFeedback('success', '¡Fragmento Descifrado!', `¡Excelente! Su fragmento es: "${fullFragment}". Se descargó su Informe PDF. ¡Corran a escribir su frase en el pizarrón!`);
+            } else {
+                playSound('error');
+                showFeedback('error', 'Fragmento Incorrecto', 'Revisa cada pista y verifica que todas las palabras estén bien escritas.');
+            }
+        }
+
+        // ==========================================
+        // PDF
+        // ==========================================
+        function getSortedStandings() {
+            return [...groups].sort((a, b) => {
+                if (a.finished && b.finished) return a.finishSeconds - b.finishSeconds;
+                if (a.finished) return -1;
+                if (b.finished) return 1;
+                if (b.currentPhase !== a.currentPhase) return b.currentPhase - a.currentPhase;
+                return b.capital - a.capital;
+            });
+        }
+
+        function downloadTeamReportPDF(groupId) {
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+                showFeedback('error', 'Librería PDF no cargada', 'Verifica tu conexión a internet para generar el archivo PDF.');
+                return;
+            }
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const group = groups.find(g => g.id === groupId);
+            const standings = getSortedStandings();
+            const rank = standings.findIndex(g => g.id === group.id) + 1;
+            let y = 18;
+            const checkPage = (extra = 12) => { if (y + extra > 280) { doc.addPage(); y = 18; } };
+
+            doc.setFillColor(15, 23, 42);
+            doc.rect(0, 0, 210, 34, 'F');
+            doc.setTextColor(245, 158, 11);
+            doc.setFontSize(18); doc.setFont("helvetica", "bold");
+            doc.text("EL ENIGMA DEL CAPITAL - INFORME OFICIAL", 14, 15);
+            doc.setTextColor(226, 232, 240); doc.setFontSize(10); doc.setFont("helvetica", "normal");
+            doc.text(`Reporte de Desempeño | Fecha: ${new Date().toLocaleDateString()}`, 14, 24);
+            y = 44;
+
+            doc.setTextColor(15, 23, 42); doc.setFontSize(13); doc.setFont("helvetica", "bold");
+            doc.text(`Equipo: ${group.name} (Grupo ${group.id})`, 14, y); y += 7;
+            doc.setFontSize(10); doc.setFont("helvetica", "normal");
+            doc.text(`Estado: ${group.finished ? 'COMPLETADO' : 'EN PROGRESO (Fase ' + group.currentPhase + '/6)'}`, 14, y);
+            doc.text(`Tiempo Oficial: ${group.finishTime || formatTime(globalSeconds)}`, 95, y); y += 6;
+            doc.text(`Capital Acumulado: $${group.capital.toLocaleString()}`, 14, y);
+            doc.text(`Posición Provisional: #${rank} de 5`, 95, y); y += 10;
+
+            doc.setDrawColor(203, 213, 225); doc.line(14, y, 196, y); y += 8;
+
+            checkPage(18);
+            doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.setTextColor(2, 132, 199);
+            doc.text("FASE 1: Memoria Financiera (+$150)", 14, y); y += 6;
+            doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); doc.setTextColor(30, 41, 59);
+            const matchedPairs = group.memoryDeck.filter(c => c.matched).length / 2;
+            doc.text(`Pares emparejados: ${matchedPairs} / 8 conceptos.`, 18, y); y += 9;
+
+            checkPage(35);
+            doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.setTextColor(2, 132, 199);
+            doc.text("FASE 2: Cronología de la Evolución del Dinero (+$150)", 14, y); y += 6;
+            doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); doc.setTextColor(30, 41, 59);
+            group.timelineOrder.forEach((item, idx) => {
+                checkPage(6);
+                doc.text(`${idx + 1}. ${item.title} ${item.order === idx + 1 ? '[Correcto]' : '[Desordenado]'}`, 18, y);
+                y += 5;
+            }); y += 4;
+
+            checkPage(18);
+            doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.setTextColor(2, 132, 199);
+            doc.text("FASE 3: Clave de Bóveda de 4 Dígitos (+$200)", 14, y); y += 6;
+            doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); doc.setTextColor(30, 41, 59);
+            doc.text(`Código ingresado: ${group.vaultCodeInput || 'Sin ingresar'} (Clave esperada: 8776)`, 18, y); y += 9;
+
+            checkPage(25);
+            doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.setTextColor(2, 132, 199);
+            doc.text(`FASE 4: Ruleta de Trivia (${group.triviaScore}/4 Aciertos) (+$200)`, 14, y); y += 6;
+            doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(30, 41, 59);
+            if (group.triviaHistory.length === 0) { doc.text("Sin preguntas respondidas aún.", 18, y); y += 6; }
+            else {
+                group.triviaHistory.forEach((entry, i) => {
+                    checkPage(14);
+                    const qLines = doc.splitTextToSize(`${i + 1}. [${entry.category}] ${entry.question}`, 175);
+                    doc.text(qLines, 18, y); y += qLines.length * 4.5;
+                    const ansLines = doc.splitTextToSize(`   Respuesta: ${entry.chosenOption} -> ${entry.isCorrect ? 'CORRECTA' : 'INCORRECTA'}`, 175);
+                    doc.text(ansLines, 18, y); y += ansLines.length * 4.5 + 2;
+                });
+            } y += 4;
+
+            checkPage(35);
+            doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.setTextColor(2, 132, 199);
+            doc.text("FASE 5: Acertijo de Presupuesto Mensual (+$300)", 14, y); y += 6;
+            doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); doc.setTextColor(30, 41, 59);
+            const selectedItems = phase5BudgetItems.filter(it => group.selectedBudgetItems[it.id]);
+            doc.text(`Saldo restante calculado: $${group.phase5BalanceInput || '0'} (Esperado: $360)`, 18, y); y += 5.5;
+            doc.text(`Ítems seleccionados (${selectedItems.length}):`, 18, y); y += 5;
+            selectedItems.forEach(it => {
+                checkPage(6);
+                doc.text(`   - ${it.name} ($${it.val}) ${it.valid ? '[Válido]' : '[No correspondía]'}`, 18, y);
+                y += 4.8;
+            }); y += 4;
+
+            checkPage(22);
+            doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.setTextColor(2, 132, 199);
+            doc.text("FASE 6: Fragmento Secreto del Pizarrón (+$500)", 14, y); y += 6;
+            doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); doc.setTextColor(30, 41, 59);
+            const teamClues = groupSecretFragments[group.id];
+            const submittedPhrase = teamClues.map((_, idx) => group.secretWordInputs[idx] || '___').join(" ");
+            const expectedPhrase = teamClues.map(c => c.target).join(" ");
+            doc.text(`Fragmento enviado: "${submittedPhrase}"`, 18, y); y += 5;
+            doc.text(`Fragmento asignado: "${expectedPhrase}"`, 18, y); y += 10;
+
+            checkPage(45);
+            doc.setDrawColor(203, 213, 225); doc.line(14, y, 196, y); y += 7;
+            doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.setTextColor(15, 23, 42);
+            doc.text("TABLA DE POSICIONES GENERAL", 14, y); y += 6;
+            doc.setFontSize(9.5); doc.setFont("helvetica", "normal");
+            standings.forEach((st, idx) => {
+                checkPage(6);
+                const statusStr = st.finished ? `Completado en ${st.finishTime}` : `En Fase ${st.currentPhase}/6`;
+                doc.text(`#${idx + 1} - ${st.name} (Grupo ${st.id}) | ${statusStr} | Capital: $${st.capital.toLocaleString()}`, 18, y);
+                y += 5.5;
+            });
+            doc.save(`Informe_Grupo_${group.id}_${group.name.replace(/\s+/g, '_')}.pdf`);
+        }
+
+        function downloadGlobalPodiumPDF() {
+            if (!window.jspdf || !window.jspdf.jsPDF) return;
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const standings = getSortedStandings();
+            doc.setFillColor(15, 23, 42); doc.rect(0, 0, 210, 34, 'F');
+            doc.setTextColor(245, 158, 11); doc.setFontSize(18); doc.setFont("helvetica", "bold");
+            doc.text("PODIO FINAL - EL ENIGMA DEL CAPITAL", 14, 15);
+            doc.setTextColor(226, 232, 240); doc.setFontSize(10); doc.setFont("helvetica", "normal");
+            doc.text(`Clasificación Oficial de los 5 Equipos | Fecha: ${new Date().toLocaleDateString()}`, 14, 24);
+            let y = 46;
+            standings.forEach((st, idx) => {
+                doc.setFont("helvetica", "bold"); doc.setFontSize(12);
+                doc.setTextColor(idx === 0 ? 180 : 15, idx === 0 ? 83 : 23, idx === 0 ? 9 : 42);
+                doc.text(`PUESTO #${idx + 1}: ${st.name} (Grupo ${st.id})`, 14, y); y += 6;
+                doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(51, 65, 85);
+                const timeInfo = st.finished ? `Tiempo Final: ${st.finishTime}` : `En progreso (Fase ${st.currentPhase} de 6)`;
+                doc.text(`${timeInfo}   |   Capital Acumulado: $${st.capital.toLocaleString()}`, 18, y);
+                y += 10;
+            });
+            y += 6; doc.setDrawColor(203, 213, 225); doc.line(14, y, 196, y); y += 8;
+            doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.setTextColor(15, 23, 42);
+            doc.text("Frase Colaborativa Completa del Pizarrón:", 14, y); y += 6;
+            doc.setFont("helvetica", "italic");
+            doc.text('"FINANZAS: NO NECESITAS SABER TODO PARA COMENZAR, PERO SÍ NECESITAS COMENZAR PARA APRENDER"', 14, y);
+            doc.save("Podio_Final_Enigma_Del_Capital.pdf");
+        }
+
+        // ==========================================
+        // INICIALIZACIÓN
+        // ==========================================
+        function renderAll() {
+            renderGroupSelector();
+            renderLiveTimeTracker();
+            renderActiveGroupHeader();
+            renderPhaseContent();
+        }
+        window.onload = function () { renderAll(); };
+    </script>
+</body>
+</html>

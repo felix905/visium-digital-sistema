@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aventura Financiera Junior · Visium Digital</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Fredoka para el juego + Inter para la plantilla -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tabler Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
+    <!-- Tone.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        game: ['Fredoka', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            400: '#34d399',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            user-select: none;
+        }
+        .font-game { font-family: 'Fredoka', sans-serif; }
+
+        /* Patrón sutil de fondo (light) */
+        .bg-pattern {
+            background-image: radial-gradient(rgba(16, 185, 129, 0.08) 2px, transparent 2px);
+            background-size: 32px 32px;
+        }
+
+        /* Efecto 3D para voltear la tarjeta */
+        .perspective-1000 { perspective: 1000px; }
+        .card-inner {
+            position: relative;
+            width: 100%; height: 100%;
+            transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .card-flipped { transform: rotateY(180deg); }
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%; height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1.75rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .card-back { transform: rotateY(180deg); }
+
+        /* Botones estilo juguete 3D */
+        .btn-3d {
+            transition: all 0.1s ease;
+            box-shadow: 0 5px 0 rgba(0,0,0,0.18);
+        }
+        .btn-3d:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.18);
+        }
+
+        /* Animación flotante para los SVG */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+        }
+        .animate-float { animation: float 3s ease-in-out infinite; }
+    </style>
+</head>
+<body class="min-h-screen font-sans text-slate-800 antialiased selection:bg-emerald-500 selection:text-white flex flex-col">
+
+    <!-- HEADER PLANTILLA VISIUM -->
+    <header class="sticky top-0 z-50 pt-2 pb-3">
+        <div class="container mx-auto px-4">
+            <nav class="flex items-center justify-between text-sm font-normal bg-white/80 py-3 pl-2 pr-4 backdrop-blur-md rounded-xl shadow-sm border border-gray-100">
+                <a href="index.html" class="flex items-center">
+                    <img src="img/logo_v.svg" alt="Visium Digital" class="ml-3 h-7"
+                         onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\'font-bold text-emerald-600 text-lg\'>Visium Digital</span>'">
+                </a>
+                <div class="hidden md:block text-right">
+                    <div class="text-sm font-normal text-gray-800 leading-tight">Educación financiera</div>
+                   
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL DEL JUEGO -->
+    <main class="flex-grow w-full max-w-6xl mx-auto px-4 py-4 bg-pattern">
+
+        <!-- ENCABEZADO Y MARCADOR DE EQUIPOS -->
+        <section class="w-full bg-white rounded-2xl p-4 shadow-sm border border-gray-200 mb-4">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                <!-- Título del Juego -->
+                <div class="flex items-center gap-3">
+                    <div class="bg-amber-100 p-3 rounded-2xl shadow-sm text-3xl border border-amber-200">🌟</div>
+                    <div>
+                        <h1 class="font-game text-2xl sm:text-3xl font-bold text-slate-900 tracking-wide">Aventura Financiera Jr.</h1>
+                        <p class="text-sm text-slate-500 font-semibold">¡Adivina qué es y para qué sirve!</p>
+                    </div>
+                </div>
+
+                <!-- Marcadores de Equipos -->
+                <div class="flex flex-wrap justify-center gap-3 sm:gap-6 w-full md:w-auto">
+                    <!-- Equipo 1 -->
+                    <div id="team1-box" onclick="setTurn(1)" class="cursor-pointer flex items-center gap-3 bg-blue-50 border-2 border-blue-500 px-4 py-2 rounded-2xl transition-all ring-4 ring-amber-300 scale-105 shadow-sm">
+                        <div>
+                            <input type="text" id="team1-name" value="🚀 Equipo Azul" onclick="event.stopPropagation()" oninput="updateTurnBanner()"
+                                   class="bg-transparent font-bold text-blue-900 text-base sm:text-lg w-32 sm:w-36 focus:outline-none focus:underline font-game" title="Haz clic para cambiar nombre">
+                            <div class="text-xs text-blue-600 font-semibold">Puntos (Clic para turno)</div>
+                        </div>
+                        <span id="team1-score" class="text-3xl sm:text-4xl font-bold text-blue-600 bg-white px-3 py-1 rounded-xl shadow-inner font-game">0</span>
+                        <div class="flex flex-col gap-1" onclick="event.stopPropagation()">
+                            <button onclick="updateScore(1, 10)" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-2 py-0.5 rounded-lg text-sm shadow">+10</button>
+                            <button onclick="updateScore(1, -5)" class="bg-rose-400 hover:bg-rose-500 text-white font-bold px-2 py-0.5 rounded-lg text-xs shadow">-5</button>
+                        </div>
+                    </div>
+
+                    <!-- Equipo 2 -->
+                    <div id="team2-box" onclick="setTurn(2)" class="cursor-pointer flex items-center gap-3 bg-orange-50 border-2 border-orange-400 opacity-75 px-4 py-2 rounded-2xl transition-all shadow-sm">
+                        <div>
+                            <input type="text" id="team2-name" value="🦁 Equipo Naranja" onclick="event.stopPropagation()" oninput="updateTurnBanner()"
+                                   class="bg-transparent font-bold text-orange-900 text-base sm:text-lg w-32 sm:w-36 focus:outline-none focus:underline font-game" title="Haz clic para cambiar nombre">
+                            <div class="text-xs text-orange-600 font-semibold">Puntos (Clic para turno)</div>
+                        </div>
+                        <span id="team2-score" class="text-3xl sm:text-4xl font-bold text-orange-600 bg-white px-3 py-1 rounded-xl shadow-inner font-game">0</span>
+                        <div class="flex flex-col gap-1" onclick="event.stopPropagation()">
+                            <button onclick="updateScore(2, 10)" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-2 py-0.5 rounded-lg text-sm shadow">+10</button>
+                            <button onclick="updateScore(2, -5)" class="bg-rose-400 hover:bg-rose-500 text-white font-bold px-2 py-0.5 rounded-lg text-xs shadow">-5</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AVISO DE TURNO -->
+        <div id="turn-banner" class="w-full mb-3 py-2.5 px-6 rounded-2xl bg-blue-600 text-white font-bold text-center text-lg sm:text-2xl shadow border-4 border-white flex items-center justify-center gap-3 transition-colors duration-300">
+            <span>🎯</span>
+            <span id="turn-text" class="font-game">¡Turno de: 🚀 Equipo Azul!</span>
+        </div>
+
+        <!-- Indicador de progreso y temporizador -->
+        <div class="w-full flex justify-between items-center mb-3 px-2">
+            <span id="card-counter" class="bg-white text-slate-800 font-bold px-4 py-1.5 rounded-full shadow-sm border border-gray-200 text-sm sm:text-base">
+                Tarjeta 1 de 10 (Sin repetir)
+            </span>
+            <div class="flex items-center gap-2">
+                <button id="timer-btn" onclick="toggleTimer()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold px-4 py-1.5 rounded-full shadow-sm flex items-center gap-2 text-sm sm:text-base transition border-2 border-amber-500">
+                    <span>⏱️</span> <span id="timer-display">01:00</span>
+                </button>
+                <button onclick="resetGame()" class="bg-white hover:bg-slate-50 text-slate-600 font-bold px-3 py-1.5 rounded-full shadow-sm text-sm border border-gray-200" title="Mezclar y reiniciar juego">
+                    🔄 Reiniciar
+                </button>
+            </div>
+        </div>
+
+        <!-- GRID: TARJETA + PANEL MODERADOR -->
+        <div class="w-full flex flex-col lg:flex-row items-stretch gap-4 sm:gap-6">
+
+            <!-- Contenedor 3D de la Tarjeta -->
+            <div class="perspective-1000 w-full lg:w-2/3 h-[400px] sm:h-[440px] cursor-pointer" onclick="flipCard()">
+                <div id="flashcard" class="card-inner">
+                    <!-- FRENTE -->
+                    <div id="card-front-bg" class="card-front bg-gradient-to-b from-pink-300 to-rose-400 border-8 border-white p-6 flex flex-col items-center justify-between text-center">
+                        <div class="bg-white/90 text-slate-800 font-bold px-5 py-1.5 rounded-full text-sm sm:text-base shadow-sm font-game">
+                            👀 Mira bien la imagen...
+                        </div>
+                        <div id="card-svg-container" class="w-48 h-48 sm:w-56 sm:h-56 flex items-center justify-center animate-float my-2"></div>
+                        <div class="bg-white/95 w-full rounded-2xl p-4 shadow-md">
+                            <h2 class="font-game text-2xl sm:text-3xl font-bold text-slate-900 mb-1">¿Qué es esto y para qué sirve?</h2>
+                            <p id="card-hint" class="text-slate-600 font-semibold text-base sm:text-lg">Pista: ¡Aquí guardamos nuestras monedas!</p>
+                        </div>
+                    </div>
+
+                    <!-- REVERSO -->
+                    <div class="card-back bg-gradient-to-b from-emerald-400 to-teal-600 border-8 border-white p-6 flex flex-col items-center justify-between text-center text-white">
+                        <div class="bg-amber-300 text-teal-950 font-bold px-5 py-1 rounded-full text-sm sm:text-base shadow uppercase tracking-wider font-game">
+                            ✨ ¡Respuesta Correcta! ✨
+                        </div>
+                        <div class="my-auto space-y-4 max-w-xl">
+                            <div id="back-emoji" class="text-6xl sm:text-7xl drop-shadow-md">🐷</div>
+                            <h2 id="card-title" class="font-game text-3xl sm:text-5xl font-bold text-white drop-shadow">La Alcancía</h2>
+                            <div class="bg-white text-teal-950 rounded-2xl p-4 sm:p-5 shadow-lg">
+                                <p class="text-xs font-bold uppercase text-teal-600 tracking-wider mb-1">¿Para qué se usa?</p>
+                                <p id="card-usage" class="text-lg sm:text-2xl font-semibold leading-snug font-game">
+                                    Sirve para guardar poco a poco nuestro dinero y ahorrar para cumplir un sueño o comprar algo especial.
+                                </p>
+                            </div>
+                            <div class="bg-teal-800/60 rounded-xl p-3 border border-teal-300/40">
+                                <p class="text-sm sm:text-base font-medium text-amber-200">
+                                    ⭐ <strong>Bonus (+5 pts):</strong> <span id="card-bonus" class="font-game">¿Qué te gustaría comprar con tus ahorros?</span>
+                                </p>
+                            </div>
+                        </div>
+                        <div class="text-white/90 text-sm font-semibold">
+                            (Toca la tarjeta para volver a ver el dibujo)
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANEL MODERADOR -->
+            <aside class="w-full lg:w-1/3 bg-white rounded-2xl border border-gray-200 p-5 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-center gap-2 bg-slate-100 text-slate-700 font-bold py-1.5 px-3 rounded-full text-sm mb-4">
+                        <span>🎙️</span> <span>Panel del Moderador</span>
+                    </div>
+
+                    <!-- Valor de la tarjeta -->
+                    <div class="bg-gradient-to-br from-amber-50 to-amber-100 border border-amber-300 rounded-2xl p-4 text-center mb-4 shadow-inner">
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-amber-700">Valor de esta imagen</div>
+                        <div class="text-4xl sm:text-5xl font-black text-slate-900 my-1 font-game">+10 <span class="text-xl font-bold text-amber-700">pts</span></div>
+                        <div class="inline-block bg-white text-emerald-700 text-xs font-bold px-3 py-1 rounded-full shadow-sm border border-emerald-200">
+                            ⭐ Reto Bonus: +5 pts extra
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Asignación de puntos -->
+                <div class="space-y-3">
+                    <p class="text-center text-xs font-bold uppercase text-slate-500 tracking-wider">Asignar puntos acumulados</p>
+
+                    <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3">
+                        <div id="mod-team1-label" class="font-bold text-blue-900 text-sm mb-2 truncate text-center font-game">🚀 Equipo Azul</div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="updateScore(1, 10)" class="btn-3d bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 px-2 rounded-xl text-sm sm:text-base flex items-center justify-center gap-1">
+                                ✅ +10 pts
+                            </button>
+                            <button onclick="updateScore(1, 5)" class="btn-3d bg-sky-500 hover:bg-sky-400 text-white font-bold py-2.5 px-2 rounded-xl text-sm sm:text-base flex items-center justify-center gap-1">
+                                ⭐ +5 Bonus
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-orange-50 border border-orange-200 rounded-2xl p-3">
+                        <div id="mod-team2-label" class="font-bold text-orange-900 text-sm mb-2 truncate text-center font-game">🦁 Equipo Naranja</div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="updateScore(2, 10)" class="btn-3d bg-orange-500 hover:bg-orange-400 text-white font-bold py-2.5 px-2 rounded-xl text-sm sm:text-base flex items-center justify-center gap-1">
+                                ✅ +10 pts
+                            </button>
+                            <button onclick="updateScore(2, 5)" class="btn-3d bg-amber-500 hover:bg-amber-400 text-white font-bold py-2.5 px-2 rounded-xl text-sm sm:text-base flex items-center justify-center gap-1">
+                                ⭐ +5 Bonus
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- CONTROLES INFERIORES -->
+        <div class="w-full flex flex-wrap items-center justify-center sm:justify-between gap-3 bg-white p-3 sm:p-4 rounded-2xl shadow-sm border border-gray-200 mt-4">
+            <div class="hidden sm:flex items-center gap-2 text-slate-600 font-bold text-sm px-3">
+                <span>💡</span>
+                <span>Usa el panel lateral para sumar puntos sin repetir tarjetas</span>
+            </div>
+            <button onclick="flipCard()" id="flip-btn" class="btn-3d bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold px-6 sm:px-8 py-3 rounded-2xl text-lg sm:text-xl flex items-center gap-2 border-2 border-amber-500 font-game">
+                🔄 ¡Voltear Tarjeta!
+            </button>
+            <button onclick="nextCard()" id="next-btn" class="btn-3d bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-5 sm:px-7 py-3 rounded-2xl text-base sm:text-lg flex items-center gap-2 font-game">
+                Siguiente Turno ➡️
+            </button>
+        </div>
+    </main>
+
+    <!-- FOOTER PLANTILLA VISIUM -->
+    <footer class="mt-16 pb-8">
+        <div class="container mx-auto px-4">
+             <div class="wrap">
+                <div class="mb-12 grid gap-8 md:grid-cols-[2fr_1fr_1fr]">
+                    <div>
+                        <img src="img/logo_v.svg" alt="Visium Digital" class="h-10" />
+                        <p class="mt-4 max-w-xs text-mut">Talleres de educación financiera y emprendimiento para colegios.</p>
+                    </div>
+                    <div>
+                        <h4 class="lbl mb-3.5">Contacto</h4>
+                        <ul class="space-y-1.5">
+                            <li>
+                                <a
+                                    class="hover:text-mut"
+                                    href="https://wa.me/584241529071"
+                                    target="_blank"
+                                    rel="noopener"
+                                    >(+58) 424 152 9071</a
+                                >
+                            </li>
+                            <li>
+                                <a class="hover:text-mut" href="mailto:visiumdigitalca@gmail.com"
+                                    >visiumdigitalca@gmail.com</a
+                                >
+                            </li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="lbl mb-3.5">Redes</h4>
+                        <ul class="space-y-1.5">
+                            <li>
+                                <a
+                                    class="hover:text-mut"
+                                    href="https://www.linkedin.com/company/visium-digital/"
+                                    target="_blank"
+                                    rel="noopener"
+                                    >LinkedIn</a
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    class="hover:text-mut"
+                                    href="https://www.instagram.com/visium.digital.c.a/"
+                                    target="_blank"
+                                    rel="noopener"
+                                    >Instagram</a
+                                >
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+             
+                <p class="text-[.8rem] text-mut">© 2026 Visium Digital. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL FINAL DE GANADORES -->
+    <div id="winner-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4 z-50 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-8 text-center border-4 border-amber-300 shadow-2xl my-auto">
+            <h2 class="font-game text-3xl sm:text-4xl font-bold text-slate-900 mb-1">¡Juego Terminado!</h2>
+            <p id="winner-text" class="text-base sm:text-lg text-slate-600 font-bold mb-5">¡Excelente trabajo a todos los niños!</p>
+
+            <!-- PODIO -->
+            <div class="bg-gradient-to-b from-indigo-50 to-purple-50 rounded-3xl p-4 sm:p-6 mb-5 border border-indigo-200">
+                <div class="text-xs font-extrabold uppercase tracking-widest text-indigo-500 mb-4">🏆 Podio de Campeones 🏆</div>
+                <div class="flex items-end justify-center gap-3 sm:gap-6 pt-2">
+                    <div class="flex flex-col items-center w-1/2 max-w-[180px]">
+                        <div class="text-3xl sm:text-4xl mb-1">🥈</div>
+                        <div id="podium-2-name" class="font-bold text-slate-700 text-sm sm:text-base truncate w-full px-1 font-game">Equipo 2</div>
+                        <div id="podium-2-score" class="text-xs sm:text-sm font-bold text-slate-500 mb-2">0 pts</div>
+                        <div id="podium-2-bar" class="w-full h-16 bg-gradient-to-t from-slate-400 to-slate-300 rounded-t-2xl border-t-4 border-slate-200 flex items-center justify-center text-white font-black text-2xl sm:text-3xl shadow-md">2°</div>
+                    </div>
+                    <div class="flex flex-col items-center w-1/2 max-w-[200px]">
+                        <div class="text-4xl sm:text-5xl mb-1 animate-bounce">👑</div>
+                        <div id="podium-1-name" class="font-extrabold text-slate-900 text-base sm:text-lg truncate w-full px-1 font-game">Equipo 1</div>
+                        <div id="podium-1-score" class="text-sm sm:text-base font-extrabold text-amber-600 mb-2">0 pts</div>
+                        <div class="w-full h-24 bg-gradient-to-t from-amber-500 to-yellow-300 rounded-t-2xl border-t-4 border-yellow-100 flex items-center justify-center text-amber-950 font-black text-3xl sm:text-4xl shadow-lg">1°</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARTEL BONUS -->
+            <div class="bg-gradient-to-r from-emerald-500 to-teal-600 text-white rounded-3xl p-4 sm:p-5 mb-6 border-4 border-amber-300 shadow-lg relative">
+                <span class="inline-block bg-amber-300 text-teal-950 font-extrabold text-xs uppercase px-3 py-1 rounded-full tracking-wider mb-2 shadow-sm">
+                    🌟 Cartel Bonus Final 🌟
+                </span>
+                <h3 class="font-game text-xl sm:text-2xl font-extrabold leading-snug drop-shadow">
+                    "¿Qué Aprendieron Hoy de Finanzas?"
+                </h3>
+                <p class="text-xs sm:text-sm text-emerald-100 mt-1 font-medium">
+                    ¡Compartan una idea con el grupo antes de recibir su premio!
+                </p>
+            </div>
+
+            <button onclick="resetGame()" class="btn-3d w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 sm:py-4 rounded-2xl text-lg sm:text-xl font-game">
+                🎮 ¡Jugar Otra Vez!
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- BASE DE DATOS DE TARJETAS (idéntica al original) ---
+        const cardsData = [
+            {
+                title: "La Alcancía", emoji: "🐷", bgGradient: "from-pink-300 to-rose-400",
+                hint: "Pista: Tiene una ranura arriba y hace '¡clin, clin!' cuando le metes algo.",
+                usage: "Sirve para guardar nuestras monedas y billetes poco a poco, ¡así ahorramos para lograr una meta!",
+                bonus: "¿Para qué cosa especial te gustaría ahorrar?",
+                svg: `<svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-xl">
+                        <ellipse cx="100" cy="115" rx="65" ry="50" fill="#FF85A1" stroke="#D81B60" stroke-width="5"/>
+                        <circle cx="155" cy="105" r="22" fill="#FF85A1" stroke="#D81B60" stroke-width="5"/>
+                        <ellipse cx="172" cy="108" rx="8" ry="12" fill="#F48FB1" stroke="#D81B60" stroke-width="4"/>
+                        <circle cx="170" cy="105" r="2" fill="#880E4F"/><circle cx="175" cy="105" r="2" fill="#880E4F"/>
+                        <circle cx="148" cy="95" r="5" fill="#212121"/><circle cx="150" cy="93" r="2" fill="#FFFFFF"/>
+                        <path d="M135 85 L125 65 L145 78 Z" fill="#FF85A1" stroke="#D81B60" stroke-width="4"/>
+                        <rect x="65" y="155" width="16" height="22" rx="6" fill="#F06292" stroke="#D81B60" stroke-width="4"/>
+                        <rect x="120" y="155" width="16" height="22" rx="6" fill="#F06292" stroke="#D81B60" stroke-width="4"/>
+                        <path d="M35 110 Q15 95 25 85 Q35 80 20 70" fill="none" stroke="#D81B60" stroke-width="5" stroke-linecap="round"/>
+                        <rect x="82" y="63" width="36" height="8" rx="4" fill="#880E4F"/>
+                        <circle cx="100" cy="38" r="18" fill="#FFD54F" stroke="#F57F17" stroke-width="4"/>
+                        <text x="100" y="45" font-size="22" font-weight="bold" fill="#E65100" text-anchor="middle">$</text>
+                      </svg>`
+            },
+            {
+                title: "Billetes y Monedas", emoji: "💵", bgGradient: "from-emerald-300 to-green-500",
+                hint: "Pista: Vienen en papel de colores o en metal brillante con números.",
+                usage: "Es el dinero en efectivo que usamos para intercambiar por cosas que necesitamos, como comida, ropa o juguetes.",
+                bonus: "¿De dónde sale el dinero que usan papá y mamá?",
+                svg: `<svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-xl">
+                        <rect x="25" y="55" width="130" height="70" rx="10" transform="rotate(-10 90 90)" fill="#81C784" stroke="#1B5E20" stroke-width="5"/>
+                        <rect x="35" y="65" width="110" height="50" rx="6" transform="rotate(-10 90 90)" fill="none" stroke="#2E7D32" stroke-width="3" stroke-dasharray="6 4"/>
+                        <circle cx="90" cy="90" r="18" fill="#A5D6A7" stroke="#1B5E20" stroke-width="3"/>
+                        <text x="90" y="97" font-size="24" font-weight="bold" fill="#1B5E20" text-anchor="middle">$</text>
+                        <circle cx="140" cy="130" r="28" fill="#FFD54F" stroke="#F57F17" stroke-width="5"/>
+                        <circle cx="140" cy="130" r="20" fill="none" stroke="#F57F17" stroke-width="2"/>
+                        <text x="140" y="139" font-size="28" font-weight="bold" fill="#E65100" text-anchor="middle">1</text>
+                        <circle cx="105" cy="150" r="22" fill="#FFE082" stroke="#FFA000" stroke-width="4"/>
+                        <text x="105" y="157" font-size="22" font-weight="bold" fill="#E65100" text-anchor="middle">5</text>
+                      </svg>`
+            },
+            {
+                title: "Tarjeta Bancaria", emoji: "💳", bgGradient: "from-blue-300 to-indigo-500",
+                hint: "Pista: Es rectangular, de plástico y tiene un chip dorado.",
+                usage: "Sirve para pagar en las tiendas sin cargar billetes, usando el dinero que tenemos guardado en el banco.",
+                bonus: "¿Por qué nunca debemos decirle nuestra clave secreta a desconocidos?",
+                svg: `<svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-xl">
+                        <rect x="20" y="45" width="160" height="105" rx="16" fill="#29B6F6" stroke="#01579B" stroke-width="5"/>
+                        <rect x="20" y="65" width="160" height="22" fill="#0288D1"/>
+                        <rect x="40" y="100" width="30" height="24" rx="5" fill="#FFD54F" stroke="#F57F17" stroke-width="3"/>
+                        <line x1="40" y1="112" x2="70" y2="112" stroke="#F57F17" stroke-width="2"/>
+                        <line x1="55" y1="100" x2="55" y2="124" stroke="#F57F17" stroke-width="2"/>
+                        <rect x="40" y="132" width="75" height="8" rx="4" fill="#E1F5FE"/>
+                        <circle cx="145" cy="128" r="12" fill="#EF5350" opacity="0.9"/>
+                        <circle cx="158" cy="128" r="12" fill="#FFA726" opacity="0.9"/>
+                      </svg>`
+            },
+            {
+                title: "El Banco", emoji: "🏦", bgGradient: "from-amber-300 to-orange-400",
+                hint: "Pista: Es un edificio muy seguro con columnas grandes donde se cuida el dinero.",
+                usage: "Es el lugar donde las personas guardan su dinero para que esté muy seguro y no se pierda.",
+                bonus: "¿Sabías que en el banco también prestan dinero para comprar casas?",
+                svg: `<svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-xl">
+                        <polygon points="100,25 20,75 180,75" fill="#FFCA28" stroke="#E65100" stroke-width="5" stroke-linejoin="round"/>
+                        <circle cx="100" cy="55" r="12" fill="#FFF8E1" stroke="#E65100" stroke-width="3"/>
+                        <text x="100" y="60" font-size="16" font-weight="bold" fill="#E65100" text-anchor="middle">$</text>
+                        <rect x="35" y="75" width="130" height="85" fill="#FFF3E0" stroke="#E65100" stroke-width="4"/>
+                        <rect x="48" y="82" width="16" height="70" fill="#FFE0B2" stroke="#E65100" stroke-width="3"/>
+                        <rect x="92" y="82" width="16" height="70" fill="#FFE0B2" stroke="#E65100" stroke-width="3"/>
+                        <rect x="136" y="82" width="16" height="70" fill="#FFE0B2" stroke="#E65100" stroke-width="3"/>
+                        <rect x="22" y="158" width="156" height="16" rx="4" fill="#FFCA28" stroke="#E65100" stroke-width="4"/>
+                      </svg>`
+            },
+            {
+                title: "Carrito de Compras", emoji: "🛒", bgGradient: "from-cyan-300 to-teal-500",
+                hint: "Pista: Tiene ruedas y lo empujamos en el supermercado.",
+                usage: "Nos ayuda a llevar lo que vamos a comprar, pero ¡cuidado! debemos elegir primero lo que más necesitamos.",
+                bonus: "Nombra 1 cosa que NECESITAS para vivir y 1 cosa que solo es un DESEO.",
+                svg: `<svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-xl">
+                        <path d="M25 45 L48 45 L68 125 L155 125 L172 65 L54 65" fill="none" stroke="#004D40" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                        <line x1="60" y1="85" x2="165" y2="85" stroke="#00695C" stroke-width="4"/>
+                        <line x1="64" y1="105" x2="160" y2="105" stroke="#00695C" stroke-width="4"/>
+                        <circle cx="80" cy="148" r="14" fill="#263238" stroke="#FFFFFF" stroke-width="3"/>
+                        <circle cx="145" cy="148" r="14" fill="#263238" stroke="#FFFFFF" stroke-width="3"/>
+                        <circle cx="95" cy="52" r="14" fill="#FF5252"/>
+                        <rect x="115" y="38" width="24" height="25" rx="4" fill="#FFD740"/>
+                      </svg>`
+            },
+            {
+                title: "Factura o Recibo", emoji: "🧾", bgGradient: "from-purple-300 to-violet-500",
+                hint: "Pista: Es un papelito largo que nos dan en la caja después de pagar.",
+                usage: "Muestra la lista de todo lo que compramos y cuánto costó cada cosa, para revisar que la cuenta esté bien.",
+                bonus: "¿Por qué es bueno revisar el recibo después de pagar?",
+                svg: `<svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-xl">
+                        <path d="M50 25 L150 25 L150 170 L135 160 L120 170 L105 160 L90 170 L75 160 L60 170 L50 160 Z" fill="#FFFFFF" stroke="#4A148C" stroke-width="5" stroke-linejoin="round"/>
+                        <line x1="70" y1="55" x2="130" y2="55" stroke="#7B1FA2" stroke-width="6" stroke-linecap="round"/>
+                        <line x1="70" y1="80" x2="110" y2="80" stroke="#CE93D8" stroke-width="5" stroke-linecap="round"/>
+                        <line x1="120" y1="80" x2="132" y2="80" stroke="#4A148C" stroke-width="5" stroke-linecap="round"/>
+                        <line x1="70" y1="100" x2="105" y2="100" stroke="#CE93D8" stroke-width="5" stroke-linecap="round"/>
+                        <line x1="120" y1="100" x2="132" y2="100" stroke="#4A148C" stroke-width="5" stroke-linecap="round"/>
+                        <line x1="70" y1="125" x2="132" y2="125" stroke="#4A148C" stroke-width="4" stroke-dasharray="4 4"/>
+                        <text x="100" y="148" font-size="18" font-weight="bold" fill="#4A148C" text-anchor="middle">TOTAL $</text>
+                      </svg>`
+            },
+            {
+                title: "La Billetera", emoji: "👛", bgGradient: "from-amber-400 to-yellow-600",
+                hint: "Pista: Se dobla por la mitad y se guarda en el bolsillo o en el bolso.",
+                usage: "Sirve para llevar organizados nuestros billetes, tarjetas y documentos cuando salimos de casa.",
+                bonus: "¿Qué debemos hacer si nos encontramos una billetera en el suelo?",
+                svg: `<svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-xl">
+                        <rect x="30" y="55" width="140" height="95" rx="18" fill="#8D6E63" stroke="#3E2723" stroke-width="5"/>
+                        <rect x="42" y="65" width="116" height="75" rx="12" fill="none" stroke="#D7CCC8" stroke-width="3" stroke-dasharray="6 5"/>
+                        <rect x="125" y="88" width="52" height="30" rx="10" fill="#6D4C41" stroke="#3E2723" stroke-width="4"/>
+                        <circle cx="140" cy="103" r="6" fill="#FFD54F"/>
+                        <path d="M55 55 L75 35 L125 35 L115 55 Z" fill="#81C784" stroke="#1B5E20" stroke-width="4"/>
+                      </svg>`
+            },
+            {
+                title: "El Negocio (Tienda)", emoji: "🏪", bgGradient: "from-orange-300 to-amber-500",
+                hint: "Pista: Tiene un toldo bonito y aquí se venden productos o servicios a los clientes.",
+                usage: "Es un emprendimiento donde las personas trabajan ofreciendo cosas útiles para ganar dinero honradamente.",
+                bonus: "¿Qué negocio te gustaría tener cuando seas grande?",
+                svg: `<svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-xl">
+                        <rect x="35" y="80" width="130" height="85" rx="6" fill="#FFF8E1" stroke="#E65100" stroke-width="5"/>
+                        <path d="M25 80 L40 45 L160 45 L175 80 Z" fill="#FF7043" stroke="#BF360C" stroke-width="5" stroke-linejoin="round"/>
+                        <path d="M55 45 L50 80 M85 45 L83 80 M115 45 L117 80 M145 45 L150 80" stroke="#FFF8E1" stroke-width="8"/>
+                        <rect x="52" y="100" width="48" height="40" rx="4" fill="#81D4FA" stroke="#0277BD" stroke-width="4"/>
+                        <rect x="115" y="100" width="34" height="65" rx="4" fill="#A1887F" stroke="#4E342E" stroke-width="4"/>
+                        <circle cx="141" cy="135" r="3" fill="#FFD54F"/>
+                        <rect x="65" y="25" width="70" height="18" rx="4" fill="#FFD54F" stroke="#F57F17" stroke-width="3"/>
+                        <text x="100" y="38" font-size="11" font-weight="bold" fill="#E65100" text-anchor="middle">MI TIENDA</text>
+                      </svg>`
+            },
+            {
+                title: "La Meta", emoji: "🎯", bgGradient: "from-rose-400 to-red-500",
+                hint: "Pista: Tiene círculos de colores y una flecha justo en el centro.",
+                usage: "Es ese sueño o premio especial (como una bici o un viaje) que logramos cuando ahorramos con paciencia.",
+                bonus: "¿Cuál sería tu meta de ahorro favorita?",
+                svg: `<svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-xl">
+                        <line x1="65" y1="145" x2="50" y2="175" stroke="#5D4037" stroke-width="7" stroke-linecap="round"/>
+                        <line x1="135" y1="145" x2="150" y2="175" stroke="#5D4037" stroke-width="7" stroke-linecap="round"/>
+                        <circle cx="100" cy="95" r="65" fill="#FF5252" stroke="#B71C1C" stroke-width="5"/>
+                        <circle cx="100" cy="95" r="46" fill="#FFFFFF"/>
+                        <circle cx="100" cy="95" r="28" fill="#FF5252"/>
+                        <circle cx="100" cy="95" r="12" fill="#FFD740"/>
+                        <line x1="160" y1="35" x2="103" y2="92" stroke="#37474F" stroke-width="6" stroke-linecap="round"/>
+                        <polygon points="100,95 114,91 104,81" fill="#37474F"/>
+                        <polygon points="152,43 168,43 160,35" fill="#29B6F6"/>
+                        <polygon points="152,43 152,27 160,35" fill="#29B6F6"/>
+                      </svg>`
+            },
+            {
+                title: "La Mesada", emoji: "🗓️", bgGradient: "from-lime-300 to-green-500",
+                hint: "Pista: Es un dinerito que recibimos cada semana o cada mes para aprender a administrarlo.",
+                usage: "Nos ayuda a practicar cómo dividir nuestro dinero: una parte para ahorrar, otra para gastar y otra para compartir.",
+                bonus: "¡Dile en casa a tus padres que te ayuden a tener una mesada!",
+                svg: `<svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-xl">
+                        <rect x="35" y="45" width="130" height="115" rx="14" fill="#FFFFFF" stroke="#2E7D32" stroke-width="5"/>
+                        <path d="M35 59 Q35 45 49 45 L151 45 Q165 45 165 59 L165 80 L35 80 Z" fill="#66BB6A" stroke="#2E7D32" stroke-width="5"/>
+                        <rect x="60" y="32" width="10" height="24" rx="5" fill="#1B5E20"/>
+                        <rect x="130" y="32" width="10" height="24" rx="5" fill="#1B5E20"/>
+                        <circle cx="75" cy="108" r="14" fill="#FFD54F" stroke="#F57F17" stroke-width="3"/>
+                        <text x="75" y="114" font-size="16" font-weight="bold" fill="#E65100" text-anchor="middle">$</text>
+                        <circle cx="125" cy="108" r="14" fill="#FFD54F" stroke="#F57F17" stroke-width="3"/>
+                        <text x="125" y="114" font-size="16" font-weight="bold" fill="#E65100" text-anchor="middle">$</text>
+                        <circle cx="100" cy="138" r="14" fill="#FFD54F" stroke="#F57F17" stroke-width="3"/>
+                        <text x="100" y="144" font-size="16" font-weight="bold" fill="#E65100" text-anchor="middle">$</text>
+                      </svg>`
+            }
+        ];
+
+        // --- ESTADO ---
+        let deck = [];
+        let currentIndex = 0;
+        let currentTeam = 1;
+        let isFlipped = false;
+        let scores = { 1: 0, 2: 0 };
+        let timerInterval = null;
+        let timeLeft = 60;
+        let timerRunning = false;
+
+        function shuffleDeck() {
+            deck = [...cardsData];
+            for (let i = deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [deck[i], deck[j]] = [deck[j], deck[i]];
+            }
+        }
+
+        // --- AUDIO ---
+        let synth = null;
+        function initAudio() {
+            if (!synth && typeof Tone !== 'undefined') {
+                Tone.start();
+                synth = new Tone.PolySynth(Tone.Synth).toDestination();
+            }
+        }
+        function playSound(type) {
+            try {
+                initAudio();
+                if (!synth) return;
+                const now = Tone.now();
+                if (type === 'flip') synth.triggerAttackRelease(["C5", "E5"], "16n", now);
+                else if (type === 'point') synth.triggerAttackRelease(["C5", "E5", "G5", "C6"], "16n", now);
+                else if (type === 'minus') synth.triggerAttackRelease(["E4", "C4"], "8n", now);
+                else if (type === 'tick') synth.triggerAttackRelease("A5", "32n", now);
+                else if (type === 'alarm') synth.triggerAttackRelease(["G4", "C4", "G4", "C4"], "8n", now);
+            } catch (e) { console.log("Audio en espera de interacción"); }
+        }
+
+        // --- TURNOS ---
+        function setTurn(team) { currentTeam = team; updateTurnUI(); }
+        function updateTurnBanner() {
+            const teamName = document.getElementById(`team${currentTeam}-name`).value;
+            document.getElementById('turn-text').textContent = `¡Turno de: ${teamName}!`;
+            document.getElementById('mod-team1-label').textContent = document.getElementById('team1-name').value;
+            document.getElementById('mod-team2-label').textContent = document.getElementById('team2-name').value;
+        }
+        function updateTurnUI() {
+            const t1Box = document.getElementById('team1-box');
+            const t2Box = document.getElementById('team2-box');
+            const banner = document.getElementById('turn-banner');
+            updateTurnBanner();
+            if (currentTeam === 1) {
+                t1Box.className = "cursor-pointer flex items-center gap-3 bg-blue-50 border-2 border-blue-500 px-4 py-2 rounded-2xl transition-all ring-4 ring-amber-300 scale-105 shadow-sm";
+                t2Box.className = "cursor-pointer flex items-center gap-3 bg-orange-50 border-2 border-orange-400 opacity-70 px-4 py-2 rounded-2xl transition-all shadow-sm";
+                banner.className = "w-full mb-3 py-2.5 px-6 rounded-2xl bg-blue-600 text-white font-bold text-center text-lg sm:text-2xl shadow border-4 border-white flex items-center justify-center gap-3 transition-colors duration-300";
+            } else {
+                t2Box.className = "cursor-pointer flex items-center gap-3 bg-orange-50 border-2 border-orange-500 px-4 py-2 rounded-2xl transition-all ring-4 ring-amber-300 scale-105 shadow-sm";
+                t1Box.className = "cursor-pointer flex items-center gap-3 bg-blue-50 border-2 border-blue-400 opacity-70 px-4 py-2 rounded-2xl transition-all shadow-sm";
+                banner.className = "w-full mb-3 py-2.5 px-6 rounded-2xl bg-orange-500 text-white font-bold text-center text-lg sm:text-2xl shadow border-4 border-white flex items-center justify-center gap-3 transition-colors duration-300";
+            }
+        }
+
+        // --- RENDERIZAR TARJETA ---
+        function renderCard() {
+            const card = deck[currentIndex];
+            const flashcard = document.getElementById('flashcard');
+            isFlipped = false;
+            flashcard.classList.remove('card-flipped');
+
+            const frontBg = document.getElementById('card-front-bg');
+            frontBg.className = `card-front bg-gradient-to-b ${card.bgGradient} border-8 border-white p-6 flex flex-col items-center justify-between text-center`;
+
+            document.getElementById('card-svg-container').innerHTML = card.svg;
+            document.getElementById('card-hint').textContent = card.hint;
+            document.getElementById('back-emoji').textContent = card.emoji;
+            document.getElementById('card-title').textContent = card.title;
+            document.getElementById('card-usage').textContent = card.usage;
+            document.getElementById('card-bonus').textContent = card.bonus;
+            document.getElementById('card-counter').textContent = `Tarjeta ${currentIndex + 1} de ${deck.length} (Sin repetir)`;
+            document.getElementById('flip-btn').innerHTML = "🔄 ¡Voltear Tarjeta!";
+
+            const nextBtn = document.getElementById('next-btn');
+            if (currentIndex === deck.length - 1) {
+                nextBtn.innerHTML = "🏆 Ver Ganador";
+                nextBtn.classList.replace('bg-emerald-600', 'bg-amber-500');
+                nextBtn.classList.replace('hover:bg-emerald-500', 'hover:bg-amber-400');
+            } else {
+                nextBtn.innerHTML = "Siguiente Turno ➡️";
+                nextBtn.classList.replace('bg-amber-500', 'bg-emerald-600');
+                nextBtn.classList.replace('hover:bg-amber-400', 'hover:bg-emerald-500');
+            }
+            updateTurnUI();
+            resetTimer();
+        }
+
+        // --- VOLTEAR ---
+        function flipCard() {
+            const flashcard = document.getElementById('flashcard');
+            isFlipped = !isFlipped;
+            if (isFlipped) {
+                flashcard.classList.add('card-flipped');
+                document.getElementById('flip-btn').innerHTML = "👀 Ver Dibujo";
+                stopTimer();
+            } else {
+                flashcard.classList.remove('card-flipped');
+                document.getElementById('flip-btn').innerHTML = "🔄 ¡Voltear Tarjeta!";
+            }
+            playSound('flip');
+        }
+
+        // --- SIGUIENTE ---
+        function nextCard() {
+            if (currentIndex < deck.length - 1) {
+                currentIndex++;
+                currentTeam = currentTeam === 1 ? 2 : 1;
+                renderCard();
+            } else {
+                showWinnerModal();
+            }
+        }
+
+        // --- PUNTUACIÓN ---
+        function updateScore(team, points) {
+            scores[team] = Math.max(0, scores[team] + points);
+            const scoreEl = document.getElementById(`team${team}-score`);
+            const boxEl = document.getElementById(`team${team}-box`);
+            scoreEl.textContent = scores[team];
+            if (points > 0) {
+                playSound('point');
+                boxEl.classList.add('scale-110');
+                setTimeout(() => updateTurnUI(), 250);
+                if (typeof confetti === 'function') {
+                    confetti({ particleCount: 60, spread: 70, origin: { y: 0.3, x: team === 1 ? 0.3 : 0.7 } });
+                }
+            } else {
+                playSound('minus');
+            }
+        }
+
+        // --- TEMPORIZADOR ---
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins < 10 ? '0' : ''}${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+        function toggleTimer() { timerRunning ? stopTimer() : startTimer(); }
+        function startTimer() {
+            if (timeLeft <= 0) timeLeft = 60;
+            timerRunning = true;
+            const btn = document.getElementById('timer-btn');
+            btn.classList.replace('bg-amber-400', 'bg-rose-500');
+            btn.classList.replace('text-slate-900', 'text-white');
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer-display').textContent = formatTime(timeLeft);
+                if (timeLeft <= 5 && timeLeft > 0) playSound('tick');
+                else if (timeLeft <= 0) {
+                    stopTimer();
+                    playSound('alarm');
+                    document.getElementById('timer-display').textContent = "¡Tiempo!";
+                }
+            }, 1000);
+        }
+        function stopTimer() {
+            timerRunning = false;
+            clearInterval(timerInterval);
+            const btn = document.getElementById('timer-btn');
+            btn.classList.replace('bg-rose-500', 'bg-amber-400');
+            btn.classList.replace('text-white', 'text-slate-900');
+        }
+        function resetTimer() {
+            stopTimer();
+            timeLeft = 60;
+            document.getElementById('timer-display').textContent = formatTime(timeLeft);
+        }
+
+        // --- FINAL ---
+        function showWinnerModal() {
+            stopTimer();
+            const t1Name = document.getElementById('team1-name').value;
+            const t2Name = document.getElementById('team2-name').value;
+            let first = { name: t1Name, score: scores[1] };
+            let second = { name: t2Name, score: scores[2] };
+            let msg = "¡Fue un empate genial! Todos son campeones del ahorro.";
+            if (scores[2] > scores[1]) {
+                first = { name: t2Name, score: scores[2] };
+                second = { name: t1Name, score: scores[1] };
+                msg = `¡Felicidades ${t2Name}! Son los grandes campeones.`;
+            } else if (scores[1] > scores[2]) {
+                msg = `¡Felicidades ${t1Name}! Son los grandes campeones.`;
+            }
+            document.getElementById('podium-1-name').textContent = first.name;
+            document.getElementById('podium-1-score').textContent = `${first.score} pts`;
+            document.getElementById('podium-2-name').textContent = second.name;
+            document.getElementById('podium-2-score').textContent = `${second.score} pts`;
+
+            const bar2 = document.getElementById('podium-2-bar');
+            if (scores[1] === scores[2]) bar2.classList.replace('h-16', 'h-24');
+            else bar2.classList.replace('h-24', 'h-16');
+
+            document.getElementById('winner-text').textContent = msg;
+            document.getElementById('winner-modal').classList.remove('hidden');
+            document.getElementById('winner-modal').classList.add('flex');
+            playSound('point');
+            if (typeof confetti === 'function') confetti({ particleCount: 150, spread: 100, origin: { y: 0.6 } });
+        }
+
+        function resetGame() {
+            scores = { 1: 0, 2: 0 };
+            document.getElementById('team1-score').textContent = "0";
+            document.getElementById('team2-score').textContent = "0";
+            currentIndex = 0;
+            currentTeam = 1;
+            shuffleDeck();
+            document.getElementById('winner-modal').classList.add('hidden');
+            document.getElementById('winner-modal').classList.remove('flex');
+            renderCard();
+        }
+
+        window.onload = () => { shuffleDeck(); renderCard(); };
+    </script>
+</body>
+</html>
